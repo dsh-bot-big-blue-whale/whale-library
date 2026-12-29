@@ -1,7 +1,8 @@
 // Whale Library - local ebook catalog and document exporter
-// Copyright (C) 2026 Whale Library contributors
-// SPDX-License-Identifier: LicenseRef-PerryLink-GPLNC-1.0
-// See LICENSE and NOTICE for full terms.
+// Copyright (c) 2026 BGV
+// SPDX-License-Identifier: LicenseRef-MITNC-1.1
+// Rights-Reserved: TDM reserved under EU 2019/790 Art. 4(3), subject to LICENSE
+// See LICENSE and NOTICE for license and attribution.
 
 // BEGIN I18N
 const SUPPORTED_LANGUAGES = Object.freeze(["zh-CN", "en-US", "ar-SA", "fr-FR", "ru-RU", "es-ES"]);
@@ -16,9 +17,9 @@ const LANGUAGES = {
     previousPage: "上一页", nextPage: "下一页", pageStatus: "第 {page} / {pages} 页",
     indexedLabel: "在架图书", matchedLabel: "当前匹配", shownLabel: "本页显示", indexLoading: "索引读取中", indexReady: "索引已就绪", indexUpdated: "索引更新 {time}",
     changeLibrary: "更换馆藏", aboutLicense: "关于与许可", exitApp: "退出软件", closeDialog: "关闭",
-    licenseSummary: "许可证：PerryLink GPLNC-1.0（LicenseRef-PerryLink-GPLNC-1.0，2026-12-21 修订版）。NC 表示 No Claude，不表示禁止商业使用。这是源码可用许可证，不是 OSI 或 FSF 认可的开源许可证。",
-    licenseWarranty: "本软件按“原样”提供，在法律允许的范围内不提供任何担保。完整责任限制见许可证第 16、17 节。",
-    licenseDistribution: "分发修改版或二进制时须遵守源码提供、许可传递和 NOTICE 保留义务。对应源码包应与二进制包一并提供。",
+    licenseSummary: "许可证：MIT + No Capture License（MITNC-1.1，LicenseRef-MITNC-1.1）。NC 表示 No Capture，不是 NonCommercial；非排除方可以商业使用。这是源码可用许可证，不是 OSI 或 FSF 认可的开源许可证。",
+    licenseWarranty: "本软件按“原样”提供，在法律允许的范围内不作任何担保。完整的保证免责声明与责任限制见许可证第 3 节。",
+    licenseDistribution: "复制或分发时须保留版权、完整 LICENSE、SPDX-License-Identifier: LicenseRef-MITNC-1.1 及相关权利管理信息；Covered Artifacts 继续适用 MITNC-1.1。第三方组件保留各自许可。",
     legalSummary: "阅读完整许可证与 NOTICE（官方英文）", legalLoading: "正在读取…", legalError: "许可证文件读取失败。完整 LICENSE 和 NOTICE 也随二进制包及源码包提供。",
     bookMark: "藏", unknownAuthor: "未著录作者", bookCategory: "分类", formatSize: "格式 / 大小", callNumber: "分类号", uncategorized: "未分类", unknownSize: "未知",
     download: "下载", saving: "保存中…", saved: "已保存：{path}", saveCancelled: "已取消保存。", saveFailed: "保存失败，请稍后重试。",
@@ -34,9 +35,9 @@ const LANGUAGES = {
     previousPage: "Previous", nextPage: "Next", pageStatus: "Page {page} / {pages}",
     indexedLabel: "Books on shelf", matchedLabel: "Matches", shownLabel: "On this page", indexLoading: "Reading index", indexReady: "Index ready", indexUpdated: "Index updated {time}",
     changeLibrary: "Change library", aboutLicense: "About & licenses", exitApp: "Quit", closeDialog: "Close",
-    licenseSummary: "License: PerryLink GPLNC-1.0 (LicenseRef-PerryLink-GPLNC-1.0, revised 2026-12-21). NC means No Claude, not non-commercial. This is a source-available license, not an open-source license approved by OSI or the FSF.",
-    licenseWarranty: "This software is provided “as is”, without warranty of any kind to the extent permitted by law. See Sections 16 and 17 of the license for the full limitation of liability.",
-    licenseDistribution: "Modified versions and binaries must be distributed with the corresponding source, license notices, and NOTICE file. The corresponding source package must accompany the binary package.",
+    licenseSummary: "License: MIT + No Capture License (MITNC-1.1, LicenseRef-MITNC-1.1). NC means No Capture, not NonCommercial; parties outside the exclusion list may use it commercially. This is a source-available license, not an open-source license approved by OSI or the FSF.",
+    licenseWarranty: "This software is provided “as is”, without warranty to the extent permitted by law. Section 3 contains the full warranty disclaimer and limitation of liability.",
+    licenseDistribution: "When copying or distributing, retain the copyright, complete LICENSE, SPDX-License-Identifier: LicenseRef-MITNC-1.1, and related rights-management information. Covered Artifacts remain under MITNC-1.1. Third-party components retain their own licenses.",
     legalSummary: "Read the full license and NOTICE (official English text)", legalLoading: "Loading…", legalError: "Could not read the license files. The full LICENSE and NOTICE are also included with the binary and source packages.",
     bookMark: "B", unknownAuthor: "Author not recorded", bookCategory: "Category", formatSize: "Format / size", callNumber: "Call number", uncategorized: "Uncategorized", unknownSize: "Unknown",
     download: "Download", saving: "Saving…", saved: "Saved: {path}", saveCancelled: "Save cancelled.", saveFailed: "Could not save the file. Try again later.",
@@ -52,9 +53,9 @@ const LANGUAGES = {
     previousPage: "السابق", nextPage: "التالي", pageStatus: "الصفحة {page} / {pages}",
     indexedLabel: "الكتب المتاحة", matchedLabel: "النتائج المطابقة", shownLabel: "في هذه الصفحة", indexLoading: "جارٍ قراءة الفهرس", indexReady: "الفهرس جاهز", indexUpdated: "تحديث الفهرس {time}",
     changeLibrary: "تغيير المكتبة", aboutLicense: "حول البرنامج والتراخيص", exitApp: "إنهاء", closeDialog: "إغلاق",
-    licenseSummary: "الترخيص: PerryLink GPLNC-1.0 ‏(LicenseRef-PerryLink-GPLNC-1.0، المراجعة 2026-12-21). تعني NC ‏No Claude، ولا تعني منع الاستخدام التجاري. هذا ترخيص متاح المصدر، وليس ترخيص مصدر مفتوح معتمدًا من OSI أو FSF.",
-    licenseWarranty: "يُقدَّم هذا البرنامج «كما هو» دون أي ضمان في الحدود التي يسمح بها القانون. توجد حدود المسؤولية الكاملة في القسمين 16 و17 من الترخيص.",
-    licenseDistribution: "عند توزيع نسخ معدلة أو ملفات ثنائية، يجب توفير المصدر المقابل ونقل الترخيص والاحتفاظ بملف NOTICE. يجب أن ترافق حزمة المصدر المقابلة الحزمة الثنائية.",
+    licenseSummary: "الترخيص: MIT + No Capture License (MITNC-1.1، LicenseRef-MITNC-1.1). تعني NC ‏No Capture وليست NonCommercial؛ يجوز للأطراف غير المستثناة الاستخدام التجاري. هذا ترخيص متاح المصدر، وليس ترخيص مصدر مفتوح معتمدًا من OSI أو FSF.",
+    licenseWarranty: "يُقدَّم هذا البرنامج «كما هو» دون ضمان في الحدود التي يسمح بها القانون. يتضمن القسم 3 إخلاء الضمان وحدود المسؤولية كاملين.",
+    licenseDistribution: "عند النسخ أو التوزيع، يجب الاحتفاظ بحقوق النشر وملف LICENSE الكامل ومعرف SPDX-License-Identifier: LicenseRef-MITNC-1.1 ومعلومات إدارة الحقوق ذات الصلة؛ وتظل Covered Artifacts خاضعة لـ MITNC-1.1. تحتفظ مكونات الجهات الخارجية بتراخيصها.",
     legalSummary: "اقرأ الترخيص الكامل وNOTICE (بالإنجليزية الرسمية)", legalLoading: "جارٍ القراءة…", legalError: "تعذرت قراءة ملفات الترخيص. يتضمن الإصدار الثنائي وحزمة المصدر أيضًا النص الكامل لملفي LICENSE وNOTICE.",
     bookMark: "ك", unknownAuthor: "المؤلف غير مسجل", bookCategory: "التصنيف", formatSize: "الصيغة / الحجم", callNumber: "رقم التصنيف", uncategorized: "غير مصنف", unknownSize: "غير معروف",
     download: "تنزيل", saving: "جارٍ الحفظ…", saved: "تم الحفظ: {path}", saveCancelled: "أُلغي الحفظ.", saveFailed: "تعذر حفظ الملف. حاول مرة أخرى لاحقًا.",
@@ -70,9 +71,9 @@ const LANGUAGES = {
     previousPage: "Précédent", nextPage: "Suivant", pageStatus: "Page {page} / {pages}",
     indexedLabel: "Livres en rayon", matchedLabel: "Résultats", shownLabel: "Sur cette page", indexLoading: "Lecture de l’index", indexReady: "Index prêt", indexUpdated: "Index mis à jour {time}",
     changeLibrary: "Changer de bibliothèque", aboutLicense: "À propos et licences", exitApp: "Quitter", closeDialog: "Fermer",
-    licenseSummary: "Licence : PerryLink GPLNC-1.0 (LicenseRef-PerryLink-GPLNC-1.0, révision du 2026-12-21). NC signifie No Claude, et non interdiction d’usage commercial. Il s’agit d’une licence avec source disponible, et non d’une licence open source reconnue par l’OSI ou la FSF.",
-    licenseWarranty: "Ce logiciel est fourni « tel quel », sans aucune garantie dans les limites permises par la loi. Les sections 16 et 17 de la licence définissent l’ensemble des limitations de responsabilité.",
-    licenseDistribution: "La distribution de versions modifiées ou de binaires impose de fournir le source correspondant, de transmettre la licence et de conserver le fichier NOTICE. Le paquet source correspondant doit accompagner le paquet binaire.",
+    licenseSummary: "Licence : MIT + No Capture License (MITNC-1.1, LicenseRef-MITNC-1.1). NC signifie No Capture, et non NonCommercial ; les tiers non exclus peuvent l’utiliser commercialement. Il s’agit d’une licence avec source disponible, et non d’une licence open source reconnue par l’OSI ou la FSF.",
+    licenseWarranty: "Ce logiciel est fourni « tel quel », sans garantie dans les limites permises par la loi. La section 3 contient l’exclusion de garantie et la limitation de responsabilité complètes.",
+    licenseDistribution: "Lors d’une copie ou distribution, conservez le copyright, le fichier LICENSE complet, SPDX-License-Identifier: LicenseRef-MITNC-1.1 et les informations de gestion des droits associées. Les Covered Artifacts restent sous MITNC-1.1. Les composants tiers conservent leurs propres licences.",
     legalSummary: "Lire la licence complète et le NOTICE (texte officiel en anglais)", legalLoading: "Chargement…", legalError: "Impossible de lire les fichiers de licence. Les textes complets LICENSE et NOTICE accompagnent également les paquets binaire et source.",
     bookMark: "L", unknownAuthor: "Auteur non renseigné", bookCategory: "Catégorie", formatSize: "Format / taille", callNumber: "Cote", uncategorized: "Sans catégorie", unknownSize: "Inconnue",
     download: "Télécharger", saving: "Enregistrement…", saved: "Enregistré : {path}", saveCancelled: "Enregistrement annulé.", saveFailed: "Impossible d’enregistrer le fichier. Réessayez plus tard.",
@@ -88,9 +89,9 @@ const LANGUAGES = {
     previousPage: "Назад", nextPage: "Вперёд", pageStatus: "Страница {page} / {pages}",
     indexedLabel: "Книг на полках", matchedLabel: "Совпадения", shownLabel: "На этой странице", indexLoading: "Чтение индекса", indexReady: "Индекс готов", indexUpdated: "Индекс обновлён {time}",
     changeLibrary: "Сменить библиотеку", aboutLicense: "О программе и лицензиях", exitApp: "Выйти", closeDialog: "Закрыть",
-    licenseSummary: "Лицензия: PerryLink GPLNC-1.0 (LicenseRef-PerryLink-GPLNC-1.0, редакция от 2026-12-21). NC означает No Claude, а не запрет коммерческого использования. Это лицензия с доступным исходным кодом, а не лицензия открытого ПО, признанная OSI или FSF.",
-    licenseWarranty: "Программа предоставляется «как есть», без каких-либо гарантий в пределах, разрешённых законом. Полные ограничения ответственности приведены в разделах 16 и 17 лицензии.",
-    licenseDistribution: "При распространении изменённых версий или двоичных файлов необходимо предоставить соответствующий исходный код, передать лицензию и сохранить файл NOTICE. Пакет с соответствующим исходным кодом должен прилагаться к двоичному пакету.",
+    licenseSummary: "Лицензия: MIT + No Capture License (MITNC-1.1, LicenseRef-MITNC-1.1). NC означает No Capture, а не NonCommercial; лица вне списка исключений могут использовать программу коммерчески. Это лицензия с доступным исходным кодом, а не лицензия открытого ПО, признанная OSI или FSF.",
+    licenseWarranty: "Программа предоставляется «как есть», без гарантий в пределах, разрешённых законом. Раздел 3 содержит полный отказ от гарантий и ограничение ответственности.",
+    licenseDistribution: "При копировании или распространении сохраняйте авторские права, полный LICENSE, SPDX-License-Identifier: LicenseRef-MITNC-1.1 и связанные сведения об управлении правами. Covered Artifacts остаются под MITNC-1.1. Сторонние компоненты сохраняют собственные лицензии.",
     legalSummary: "Прочитать полную лицензию и NOTICE (официальный текст на английском)", legalLoading: "Загрузка…", legalError: "Не удалось прочитать файлы лицензии. Полные тексты LICENSE и NOTICE также входят в двоичный пакет и пакет с исходным кодом.",
     bookMark: "К", unknownAuthor: "Автор не указан", bookCategory: "Категория", formatSize: "Формат / размер", callNumber: "Шифр", uncategorized: "Без категории", unknownSize: "Неизвестно",
     download: "Скачать", saving: "Сохранение…", saved: "Сохранено: {path}", saveCancelled: "Сохранение отменено.", saveFailed: "Не удалось сохранить файл. Повторите попытку позже.",
@@ -106,9 +107,9 @@ const LANGUAGES = {
     previousPage: "Anterior", nextPage: "Siguiente", pageStatus: "Página {page} / {pages}",
     indexedLabel: "Libros disponibles", matchedLabel: "Coincidencias", shownLabel: "En esta página", indexLoading: "Leyendo el índice", indexReady: "Índice listo", indexUpdated: "Índice actualizado {time}",
     changeLibrary: "Cambiar biblioteca", aboutLicense: "Acerca de y licencias", exitApp: "Salir", closeDialog: "Cerrar",
-    licenseSummary: "Licencia: PerryLink GPLNC-1.0 (LicenseRef-PerryLink-GPLNC-1.0, revisión del 2026-12-21). NC significa No Claude, no prohibición del uso comercial. Es una licencia de código fuente disponible, no una licencia de código abierto reconocida por OSI o FSF.",
-    licenseWarranty: "Este software se proporciona «tal cual», sin ninguna garantía en la medida permitida por la ley. Las secciones 16 y 17 de la licencia contienen la limitación de responsabilidad completa.",
-    licenseDistribution: "Al distribuir versiones modificadas o binarios, debes proporcionar el código correspondiente, transmitir la licencia y conservar el archivo NOTICE. El paquete de código correspondiente debe acompañar al paquete binario.",
+    licenseSummary: "Licencia: MIT + No Capture License (MITNC-1.1, LicenseRef-MITNC-1.1). NC significa No Capture, no NonCommercial; quienes no estén excluidos pueden usarla comercialmente. Es una licencia de código fuente disponible, no una licencia de código abierto reconocida por OSI o FSF.",
+    licenseWarranty: "Este software se proporciona «tal cual», sin garantía en la medida permitida por la ley. La sección 3 contiene la exención de garantía y la limitación de responsabilidad completas.",
+    licenseDistribution: "Al copiar o distribuir, conserva el copyright, el archivo LICENSE completo, SPDX-License-Identifier: LicenseRef-MITNC-1.1 y la información relacionada de gestión de derechos. Los Covered Artifacts siguen bajo MITNC-1.1. Los componentes de terceros conservan sus propias licencias.",
     legalSummary: "Leer la licencia completa y NOTICE (texto oficial en inglés)", legalLoading: "Cargando…", legalError: "No se pudieron leer los archivos de licencia. Los textos completos LICENSE y NOTICE también se incluyen con los paquetes binario y de código fuente.",
     bookMark: "L", unknownAuthor: "Autor no registrado", bookCategory: "Categoría", formatSize: "Formato / tamaño", callNumber: "Signatura", uncategorized: "Sin categoría", unknownSize: "Desconocido",
     download: "Descargar", saving: "Guardando…", saved: "Guardado: {path}", saveCancelled: "Guardado cancelado.", saveFailed: "No se pudo guardar el archivo. Inténtalo de nuevo más tarde.",

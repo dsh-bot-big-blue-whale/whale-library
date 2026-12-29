@@ -2,16 +2,18 @@ Corresponding source
 ====================
 
 The corresponding source for these binaries is distributed in the accompanying
-whale-library-0.2.0-source.tar.xz archive. It contains the Go module, embedded
-frontend, tests, packaging scripts, GPLNC-1.0 LICENSE and NOTICE, and dependency
+whale-library-<version>-source.tar.xz archive. It contains the Go module, embedded
+frontend, tests, packaging scripts, MITNC-1.1 LICENSE and NOTICE, and dependency
 notice collection scripts. No personal library catalog, ebook, index, user
-configuration, screenshot, build-host path, credential, or network secret is
-part of the source release.
+configuration, screenshot, private local build-host path, credential, or network
+secret is part of the source release. Official Launchpad build logs retain the
+public Ubuntu buildd paths that are part of those upstream build records.
 
-Application license: LicenseRef-PerryLink-GPLNC-1.0 (PerryLink edition,
-revised 2026-12-21). NC means No Claude, not NonCommercial. This is a
-source-available license, not an OSI- or FSF-approved open-source license.
-Canonical license source: https://github.com/PerryLink/gplnc
+Application license: LicenseRef-MITNC-1.1 (MIT + No Capture License).
+NC means No Capture, not NonCommercial; parties outside the exclusion list
+may use it commercially. This is a source-available license, not an OSI- or
+FSF-approved open-source license.
+Canonical license source: https://github.com/the-shop/mitnc
 
 Build with Go 1.26.12 on Linux amd64. Native packaging additionally requires
 GTK3 and WebKitGTK 4.1 development files. See README.md and
@@ -21,9 +23,22 @@ requirements. Third-party components retain their own licenses and notices.
 The offline AppImage also bundles Ubuntu 24.04 GTK/WebKit and related runtime
 libraries, WebKit helper processes, bubblewrap, xdg-dbus-proxy, and Noto CJK
 fonts. Their exact corresponding Ubuntu source packages are distributed in
-whale-library-0.2.0-system-third-party.tar.xz. The archive includes each .dsc
+whale-library-<version>-system-third-party.tar.xz. The archive includes each .dsc
 descriptor, original/upstream and Debian packaging tarballs, a MANIFEST.json
 with binary/source package versions and SHA-256 checksums, and build-input
 instructions. These are source files themselves, not merely instructions to
 download them later. Each component retains its original license; see the
 corresponding usr/share/doc/<package>/copyright files inside the AppImage.
+
+For gstreamer1.0 1.24.2-1ubuntu0.3, the system-third-party archive also contains
+packages/gstreamer1.0/1.24.2-1ubuntu0.3/bison-evidence/. Its PROVENANCE.json
+records the exact Bison package and generation commands, per-file SHA-256
+checksums, and the official Launchpad build URLs with buildinfo_sha256 and
+buildlog_sha256. The generated grammar.tab.c and grammar.tab.h under rebuilt/
+are marked rebuilt-not-ubuntu-build-directory-originals: they are isolated
+reconstruction evidence made with Bison 3.8.2, not files represented as copied
+from the Ubuntu build directory. The FSF copyright and complete Bison special
+exception are preserved in rebuilt/grammar.tab.c and rebuilt/grammar.tab.h;
+the same attribution and exception are in NOTICE. The official buildinfo and
+compressed buildlog are under official/ beside PROVENANCE.json. This evidence
+does not relicense all of GStreamer or Whale Library.

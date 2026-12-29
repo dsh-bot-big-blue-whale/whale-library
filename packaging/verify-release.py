@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # Whale Library - local ebook catalog and document exporter
-# Copyright (C) 2026 Whale Library contributors
-# SPDX-License-Identifier: LicenseRef-PerryLink-GPLNC-1.0
-# See LICENSE and NOTICE for full terms.
+# Copyright (c) 2026 BGV
+# SPDX-License-Identifier: LicenseRef-MITNC-1.1
+# Rights-Reserved: TDM reserved under EU 2019/790 Art. 4(3), subject to LICENSE
+# See LICENSE and NOTICE for license and attribution.
 
 """Verify unpacked deb/AppImage contents without scanning compressed bytes."""
 
@@ -29,6 +30,11 @@ PRIVATE_MARKERS = (
     b"/" + b"Users" + b"/",
     b"\\" + b"Users" + b"\\",
     b"192." + b"168.",
+)
+LEGACY_LICENSE_MARKERS = (
+    b"Perry" + b"Link",
+    b"G" + b"PLNC",
+    b"No " + b"Claude",
 )
 FORBIDDEN_SUFFIXES = {
     ".sqlite",
@@ -117,6 +123,9 @@ def scan_tree(root: Path, label: str, errors: list[str]) -> int:
                 add_error(errors, label, f"SQLite database header: {display}")
             if data.startswith(b"\x89PNG\r\n\x1a\n") and not allowed_icon:
                 add_error(errors, label, f"PNG image header: {display}")
+        for marker in LEGACY_LICENSE_MARKERS:
+            if marker in data:
+                add_error(errors, label, f"legacy license marker in {display}")
         for marker in private_markers():
             start = 0
             while True:
@@ -218,17 +227,23 @@ def check_notices(root: Path, label: str, errors: list[str]) -> None:
 
 def check_project_legal(root: Path, label: str, errors: list[str]) -> None:
     document_root = root / "usr/share/doc/whale-library"
-    expected = {
-        "LICENSE": "8e7502eea0146fdff2e3502858d37cafb6634b3562411c3a5de1906336bb9413",
-        "NOTICE": "ca555a1d49c6e3936eea723a90f029b9db4fbf0cc333625a093bfd77f20434de",
+    source_root = Path(__file__).resolve().parent.parent
+    documents = {
+        "LICENSE": "LICENSE",
+        "NOTICE": "NOTICE",
+        "SOURCE.txt": "packaging/SOURCE.txt",
+        "README.packaging.md": "packaging/README.md",
+        "copyright": "packaging/copyright",
     }
-    for name, checksum in expected.items():
-        path = document_root / name
-        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != checksum:
-            add_error(errors, label, f"canonical GPLNC document mismatch: {name}")
-    source = document_root / "SOURCE.txt"
-    if not source.is_file() or "LicenseRef-PerryLink-GPLNC-1.0" not in source.read_text(encoding="utf-8"):
-        add_error(errors, label, "corresponding-source instructions are missing or incorrect")
+    for name, canonical_name in documents.items():
+        installed = document_root / name
+        canonical = source_root / canonical_name
+        if not canonical.is_file():
+            add_error(errors, label, f"canonical source document missing: {name} ({canonical_name})")
+        elif not installed.is_file():
+            add_error(errors, label, f"installed canonical document missing: {name}")
+        elif installed.read_bytes() != canonical.read_bytes():
+            add_error(errors, label, f"canonical MITNC document mismatch: {name}")
 
 
 def check_web_version(command: list[str], sandbox: Path, label: str, errors: list[str]) -> None:
@@ -408,9 +423,14 @@ def check_source_archive(archive_path: Path, errors: list[str]) -> None:
     required = {
         "LICENSE", "NOTICE", "README.md", "go.mod", "go.sum",
         "cmd/library/main.go", "cmd/library/web/app.js",
+        "cmd/library/web/license.txt",
+        "dsh-plugin/LICENSE", "dsh-plugin/NOTICE",
+        "dsh-plugin/package.json", "dsh-plugin/package-lock.json",
         "packaging/build-release.sh", "packaging/build-source.py",
+        "packaging/SOURCE.txt", "packaging/README.md", "packaging/copyright",
     }
     seen = set()
+    contents = {}
     count = 0
     with tarfile.open(archive_path, "r:xz") as archive:
         for member in archive:
@@ -435,18 +455,45 @@ def check_source_archive(archive_path: Path, errors: list[str]) -> None:
                 add_error(errors, archive_path.name, f"unreadable source member: {member.name}")
                 continue
             data = extracted.read()
+            contents[relative_text] = data
             if data.startswith(b"SQLite format 3\x00"):
                 add_error(errors, archive_path.name, f"SQLite database in source: {relative_text}")
+            for marker in LEGACY_LICENSE_MARKERS:
+                if marker in data:
+                    add_error(errors, archive_path.name, f"legacy license marker in source member: {relative_text}")
             for marker in private_markers():
                 if marker in data:
                     add_error(errors, archive_path.name, f"private marker in source member: {relative_text}")
     missing = sorted(required - seen)
     if missing:
         add_error(errors, archive_path.name, f"corresponding source is incomplete: {missing}")
+    legal_documents = {
+        "cmd/library/web/license.txt": "LICENSE",
+        "dsh-plugin/LICENSE": "LICENSE",
+        "dsh-plugin/NOTICE": "NOTICE",
+    }
+    for name, canonical_name in legal_documents.items():
+        if name in contents and canonical_name in contents and contents[name] != contents[canonical_name]:
+            add_error(errors, archive_path.name, f"source legal mismatch: {name} != {canonical_name}")
+    for name in ("dsh-plugin/package.json", "dsh-plugin/package-lock.json"):
+        if name not in contents:
+            continue
+        try:
+            document = json.loads(contents[name])
+            if name == "dsh-plugin/package.json":
+                actual_license = document.get("license")
+            else:
+                actual_license = document["packages"][""]["license"]
+        except (ValueError, KeyError, TypeError, AttributeError):
+            actual_license = None
+        if actual_license != "SEE LICENSE IN LICENSE":
+            add_error(errors, archive_path.name, f"plugin package license mismatch: {name}")
     print(f"source archive {archive_path.name}: {count} files checked")
 
 
-def check_system_source_archive(archive_path: Path, errors: list[str]) -> None:
+def check_system_source_archive(
+    archive_path: Path, errors: list[str], expected_packages: set[str] | None = None
+) -> None:
     count = 0
     with tarfile.open(archive_path, "r:xz") as archive:
         members = {member.name: member for member in archive if member.isfile()}
@@ -456,10 +503,25 @@ def check_system_source_archive(archive_path: Path, errors: list[str]) -> None:
             return
         try:
             manifest = json.loads(archive.extractfile(members[manifest_names[0]]).read().decode("utf-8"))
-            required = {"libwebkit2gtk-4.1-0", "libgtk-3-0t64", "fonts-noto-cjk"}
+            required = {
+                "libwebkit2gtk-4.1-0",
+                "libgtk-3-0t64",
+                "fonts-noto-cjk",
+                "libjbig0",
+                "hicolor-icon-theme",
+            }
             present = {package for entry in manifest for package in entry["binary_packages"]}
             if not required <= present:
                 add_error(errors, archive_path.name, f"system source manifest lacks {sorted(required - present)}")
+            if expected_packages is not None and present != expected_packages:
+                missing_packages = sorted(expected_packages - present)
+                extra_packages = sorted(present - expected_packages)
+                add_error(
+                    errors,
+                    archive_path.name,
+                    "system source binary package set mismatch: "
+                    f"missing={missing_packages}, extra={extra_packages}",
+                )
             for entry in manifest:
                 prefix = manifest_names[0].rsplit("/", 1)[0]
                 for filename, expected in entry["files"].items():
@@ -475,6 +537,17 @@ def check_system_source_archive(archive_path: Path, errors: list[str]) -> None:
         except (KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
             add_error(errors, archive_path.name, f"invalid system source manifest: {error}")
     print(f"system source archive {archive_path.name}: {count} files checked")
+
+
+def collect_appimage_binary_packages(root: Path) -> set[str]:
+    packages = set()
+    for copyright in (root / "usr/share/doc").glob("*/copyright"):
+        if not copyright.is_file():
+            continue
+        package = copyright.parent.name.split(":", 1)[0]
+        if package and package != "whale-library":
+            packages.add(package)
+    return packages
 
 
 def main() -> int:
@@ -509,6 +582,7 @@ def main() -> int:
     if appimages and len(system_sources) != 1:
         errors.append(f"expected exactly one system-third-party source tar.xz, found {len(system_sources)}")
 
+    appimage_packages = set() if appimages else None
     with tempfile.TemporaryDirectory(prefix="verify-", dir=args.work_dir) as temporary_name:
         temporary_root = Path(temporary_name)
         for index, artifact in enumerate(debs + appimages):
@@ -519,6 +593,7 @@ def main() -> int:
                     check_deb(artifact.resolve(), destination, errors)
                 else:
                     check_appimage(artifact.resolve(), destination, errors)
+                    appimage_packages.update(collect_appimage_binary_packages(destination / "squashfs-root"))
             except (OSError, ValueError, subprocess.SubprocessError) as error:
                 add_error(errors, artifact.name, str(error))
         if len(sources) == 1:
@@ -528,7 +603,9 @@ def main() -> int:
                 add_error(errors, sources[0].name, str(error))
         if len(system_sources) == 1:
             try:
-                check_system_source_archive(system_sources[0].resolve(), errors)
+                check_system_source_archive(
+                    system_sources[0].resolve(), errors, expected_packages=appimage_packages
+                )
             except (OSError, ValueError, tarfile.TarError) as error:
                 add_error(errors, system_sources[0].name, str(error))
 

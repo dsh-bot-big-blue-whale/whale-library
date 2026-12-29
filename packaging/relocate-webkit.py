@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # Whale Library - local ebook catalog and document exporter
-# Copyright (C) 2026 Whale Library contributors
-# SPDX-License-Identifier: LicenseRef-PerryLink-GPLNC-1.0
-# See LICENSE and NOTICE for full terms.
+# Copyright (c) 2026 BGV
+# SPDX-License-Identifier: LicenseRef-MITNC-1.1
+# Rights-Reserved: TDM reserved under EU 2019/790 Art. 4(3), subject to LICENSE
+# See LICENSE and NOTICE for license and attribution.
 """Relocate WebKitGTK helper paths using Wails' documented AppImage method.
 
 Algorithm reference: Wails v3.2.0 internal/appimage/webkit.go (MIT).

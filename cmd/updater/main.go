@@ -1,7 +1,8 @@
 // Whale Library - local ebook catalog and document exporter
-// Copyright (C) 2026 Whale Library contributors
-// SPDX-License-Identifier: LicenseRef-PerryLink-GPLNC-1.0
-// See LICENSE and NOTICE for full terms.
+// Copyright (c) 2026 BGV
+// SPDX-License-Identifier: LicenseRef-MITNC-1.1
+// Rights-Reserved: TDM reserved under EU 2019/790 Art. 4(3), subject to LICENSE
+// See LICENSE and NOTICE for license and attribution.
 
 // Command whale-library-update explicitly installs a verified AppImage release.
 package main
@@ -29,7 +30,7 @@ import (
 )
 
 const (
-	buildVersion      = "0.3.1"
+	buildVersion      = "1.0.0"
 	defaultRepository = "dsh-bot-big-blue-whale/whale-library"
 	maxMetadataBytes  = 4 * 1024 * 1024
 	maxChecksumBytes  = 1024 * 1024

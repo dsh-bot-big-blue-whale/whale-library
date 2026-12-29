@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Whale Library - local ebook catalog and document exporter
-# Copyright (C) 2026 Whale Library contributors
-# SPDX-License-Identifier: LicenseRef-PerryLink-GPLNC-1.0
-# See LICENSE and NOTICE for full terms.
+# Copyright (c) 2026 BGV
+# SPDX-License-Identifier: LicenseRef-MITNC-1.1
+# Rights-Reserved: TDM reserved under EU 2019/790 Art. 4(3), subject to LICENSE
+# See LICENSE and NOTICE for license and attribution.
 
 set -euo pipefail
 
@@ -11,12 +12,12 @@ umask 022
 PACKAGING_DIR=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 PROJECT_ROOT=$(CDPATH= cd -- "$PACKAGING_DIR/.." && pwd)
 DIST_DIR=${DIST_DIR:-"$PACKAGING_DIR/dist"}
-WORK_DIR="$PACKAGING_DIR/work"
+WORK_DIR=${WORK_DIR:-"$PACKAGING_DIR/work"}
 APP_DIR="$WORK_DIR/AppDir"
 DEB_DIR="$WORK_DIR/deb"
 NOTICE_DIR="$WORK_DIR/third-party"
 SYSTEM_SOURCE_CACHE=${SYSTEM_SOURCE_CACHE:-"$WORK_DIR/system-source-cache"}
-VERSION=${VERSION:-0.3.1}
+VERSION=${VERSION:-1.0.0}
 DEBIAN_REVISION=${DEBIAN_REVISION:-1}
 MAINTAINER=${MAINTAINER:-Whale Library Contributors}
 SKIP_BUILD=${SKIP_BUILD:-0}
@@ -68,6 +69,18 @@ if [[ ! "$GO_VERSION_OUTPUT" =~ ^go[[:space:]]version[[:space:]]go1\.26\.12([[:s
     echo "error: Go 1.26.12 is required; GO reports: $GO_VERSION_OUTPUT" >&2
     exit 2
 fi
+if [[ -n "$APPIMAGETOOL" && "$APPIMAGETOOL" != "skip" ]]; then
+    if ! command -v bison >/dev/null 2>&1; then
+        echo "error: AppImage source evidence requires Ubuntu Bison 3.8.2" >&2
+        exit 2
+    fi
+    BISON_VERSION_OUTPUT=$(bison --version 2>/dev/null || true)
+    BISON_PACKAGE_VERSION=$(dpkg-query -W -f='${Version}' bison 2>/dev/null || true)
+    if [[ "$BISON_VERSION_OUTPUT" != "bison (GNU Bison) 3.8.2"* || "$BISON_PACKAGE_VERSION" != "2:3.8.2+dfsg-1ubuntu0.24.04.1" ]]; then
+        echo "error: AppImage source evidence requires Ubuntu bison 2:3.8.2+dfsg-1ubuntu0.24.04.1" >&2
+        exit 2
+    fi
+fi
 if [[ "$SKIP_BUILD" == 0 ]]; then
     if ! command -v pkg-config >/dev/null 2>&1 || ! pkg-config --exists gtk+-3.0 webkit2gtk-4.1; then
         echo "error: install pkg-config, GTK3, and WebKit2GTK 4.1 development packages" >&2
@@ -114,6 +127,11 @@ fi
 ACTUAL_VERSION=$("$APP_DIR/usr/bin/whale-library-update" --check-version)
 if [[ "$ACTUAL_VERSION" != "$VERSION" ]]; then
     echo "error: updater version $ACTUAL_VERSION does not match release $VERSION" >&2
+    exit 1
+fi
+APP_VERSION_OUTPUT=$("$APP_DIR/usr/bin/whale-library-web" --version)
+if [[ "$APP_VERSION_OUTPUT" != "whale-library-web $VERSION ("* ]]; then
+    echo "error: application version output does not match release $VERSION: $APP_VERSION_OUTPUT" >&2
     exit 1
 fi
 chmod 0755 "$APP_DIR/usr/bin/whale-library" "$APP_DIR/usr/bin/whale-library-web" "$APP_DIR/usr/bin/whale-library-update"

@@ -1,7 +1,8 @@
 // Whale Library - local ebook catalog and document exporter
-// Copyright (C) 2026 Whale Library contributors
-// SPDX-License-Identifier: LicenseRef-PerryLink-GPLNC-1.0
-// See LICENSE and NOTICE for full terms.
+// Copyright (c) 2026 BGV
+// SPDX-License-Identifier: LicenseRef-MITNC-1.1
+// Rights-Reserved: TDM reserved under EU 2019/790 Art. 4(3), subject to LICENSE
+// See LICENSE and NOTICE for license and attribution.
 
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -12,6 +13,9 @@ const vm = require("node:vm");
 const appSource = fs.readFileSync(path.join(__dirname, "app.js"), "utf8");
 const htmlSource = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 const cssSource = fs.readFileSync(path.join(__dirname, "style.css"), "utf8");
+const checkSource = fs.readFileSync(__filename, "utf8");
+const legacyLicenseMarkers = ["Perry" + "Link", "G" + "PLNC", "No " + "Claude"];
+const legacyLicensePattern = new RegExp(legacyLicenseMarkers.join("|"));
 
 function loadI18n() {
   const match = appSource.match(/\/\/ BEGIN I18N\n([\s\S]*?)\/\/ END I18N/);
@@ -70,6 +74,29 @@ test("translation interpolation returns plain localized text", () => {
   assert.equal(typeof translate, "function");
   assert.equal(translate("fr-FR", "pageStatus", { page: 2, pages: 9 }), "Page 2 / 9");
   assert.equal(translate("es-ES", "saved", { path: "<libro>.epub" }), "Guardado: <libro>.epub");
+});
+
+test("license interface consistently describes MITNC-1.1 and BGV", () => {
+  const { LANGUAGES } = loadI18n();
+  assert.match(htmlSource, /Copyright © 2026 BGV/);
+  for (const language of Object.keys(LANGUAGES)) {
+    const summary = LANGUAGES[language].licenseSummary;
+    const distribution = LANGUAGES[language].licenseDistribution;
+    assert.match(summary, /MITNC-1\.1/);
+    assert.match(summary, /LicenseRef-MITNC-1\.1/);
+    assert.match(summary, /No Capture/);
+    assert.match(distribution, /LicenseRef-MITNC-1\.1/);
+    for (const text of [summary, distribution, LANGUAGES[language].licenseWarranty]) {
+      assert.doesNotMatch(text, legacyLicensePattern);
+      assert.doesNotMatch(text, /2026-12-21/);
+    }
+  }
+});
+
+test("license checks do not embed legacy license markers", () => {
+  for (const marker of legacyLicenseMarkers) {
+    assert.ok(!checkSource.includes(marker), "check source embeds a legacy license marker");
+  }
 });
 
 test("static interface elements declare existing translation keys", () => {

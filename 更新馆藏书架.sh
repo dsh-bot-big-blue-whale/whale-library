@@ -1,8 +1,9 @@
 #!/bin/sh
 # Whale Library - local ebook catalog and document exporter
-# Copyright (C) 2026 Whale Library contributors
-# SPDX-License-Identifier: LicenseRef-PerryLink-GPLNC-1.0
-# See LICENSE and NOTICE for full terms.
+# Copyright (c) 2026 BGV
+# SPDX-License-Identifier: LicenseRef-MITNC-1.1
+# Rights-Reserved: TDM reserved under EU 2019/790 Art. 4(3), subject to LICENSE
+# See LICENSE and NOTICE for license and attribution.
 
 set -u
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)

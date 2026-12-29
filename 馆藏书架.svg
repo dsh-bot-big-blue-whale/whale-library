@@ -1,8 +1,9 @@
 <!--
 Whale Library - local ebook catalog and document exporter
-Copyright (C) 2026 Whale Library contributors
-SPDX-License-Identifier: LicenseRef-PerryLink-GPLNC-1.0
-See LICENSE and NOTICE for full terms.
+Copyright (c) 2026 BGV
+SPDX-License-Identifier: LicenseRef-MITNC-1.1
+Rights-Reserved: TDM reserved under EU 2019/790 Art. 4(3), subject to LICENSE
+See LICENSE and NOTICE for license and attribution.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <rect width="128" height="128" rx="26" fill="#173f35"/>

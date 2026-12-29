@@ -7,7 +7,7 @@
 - 要求 DSH `0.3.0-rc.4` 或兼容的 `0.3.x` 版本，以及 Linux 图形会话。
 - 在 DSH 的插件页面安装 `dsh-whale-library-<version>.tgz`，启用后在输入框执行 `/library`。
 - 默认从 PATH 查找 `whale-library`，与 deb 安装的 `/usr/bin/whale-library` 对应。
-- 启动 AppImage：`/library /path/whale-library-0.3.1-x86_64.AppImage`。
+- 启动 AppImage：`/library /path/whale-library-1.0.0-x86_64.AppImage`。
 - 无 FUSE 时：`/library "/path/whale-library.AppImage" --appimage-extract-and-run`。
 - 路径含空格时使用单引号或双引号。参数按 argv 直接传递，不经过 shell。
 - 禁用或卸载插件时，DSH 会终止由插件启动的子进程；直接启动的原生程序不受插件管理。

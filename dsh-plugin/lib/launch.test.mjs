@@ -1,3 +1,7 @@
+// Copyright (c) 2026 BGV
+// SPDX-License-Identifier: LicenseRef-MITNC-1.1
+// Rights-Reserved: TDM reserved under EU 2019/790 Art. 4(3), subject to LICENSE
+
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
@@ -7,6 +11,10 @@ import { apply } from '../index.mjs'
 test('package is a complete DSH bundle', () => {
   const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
   assert.equal(manifest.main, 'index.mjs')
+  assert.equal(manifest.license, 'SEE LICENSE IN LICENSE')
+  const license = readFileSync(new URL('../LICENSE', import.meta.url), 'utf8')
+  assert.match(license, /MIT \+ No Capture License \(MITNC-1\.1\)/)
+  assert.match(license, /Copyright \(c\) 2026 BGV/)
   assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
   assert.ok(manifest.files.includes('cordis.patch.yml'))
   const patch = readFileSync(new URL('../cordis.patch.yml', import.meta.url), 'utf8')

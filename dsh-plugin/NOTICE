@@ -1,4 +1,43 @@
-Whale Library DSH plugin
-Copyright (C) 2026 Whale Library contributors
+Whale Library
+Copyright (c) 2026 BGV
 
-Licensed under GPLNC-1.0. No runtime npm packages are bundled. DeepSeek Harness and its APIs are provided by the host application and are not relicensed by this package.
+The Whale Library application and its original DSH plugin are licensed under
+MIT + No Capture License (MITNC-1.1), SPDX-License-Identifier:
+LicenseRef-MITNC-1.1. The controlling terms are in LICENSE.
+
+Third-party components retain their own copyright and license terms. Their
+inclusion does not relicense them under MITNC-1.1. Third-party notices are
+installed with the corresponding binary packages or system components.
+
+The original DSH plugin bundles no runtime npm packages. DeepSeek Harness and
+its APIs are provided by the host application and are not relicensed by this
+package.
+
+GStreamer / Bison generated parser
+----------------------------------
+The bundled Ubuntu libgstreamer1.0-0 1.24.2-1ubuntu0.3 contains parser code
+generated from GStreamer's grammar.y by GNU Bison 3.8.2. The Bison parser
+skeleton in that generated code is licensed under GPL-3.0-or-later WITH
+Bison-exception-2.2. The skeleton carries this copyright notice:
+
+Copyright (C) 1984, 1989-1990, 2000-2015, 2018-2021 Free Software Foundation, Inc.
+
+This attribution applies to the Bison parser skeleton. It does not declare
+GStreamer as a whole, or Whale Library, to be licensed under the GPL; their
+respective license terms remain unchanged.
+
+Bison Exception
+
+As a special exception, you may create a larger work that contains part or all
+of the Bison parser skeleton and distribute that work under terms of your
+choice, so long as that work isn't itself a parser generator using the skeleton
+or a modified version thereof as a parser skeleton. Alternatively, if you
+modify or redistribute the parser skeleton itself, you may (at your option)
+remove this special exception, which will cause the skeleton and the resulting
+Bison output files to be licensed under the GNU General Public License without
+this special exception.
+
+This special exception was added by the Free Software Foundation in version 2.2
+of Bison.
+
+Official exception reference: https://spdx.org/licenses/Bison-exception-2.2.html

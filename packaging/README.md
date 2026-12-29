@@ -103,7 +103,9 @@ AppImage runtime 从 [type2-runtime 官方发布页](https://github.com/AppImage
 
 构建宿主需要安装 GTK3/WebKitGTK 开发包、`fonts-noto-cjk`、`bubblewrap` 和 `xdg-dbus-proxy`。最终 AppImage 内含这些运行库、`WebKitWebProcess`、`WebKitNetworkProcess`、`WebKitGPUProcess`、injected bundle、沙箱辅助程序和 Noto CJK 字体；目标机器不需要安装它们。不要声称可运行于任意 Linux 发行版：glibc、显示服务、驱动、用户命名空间与 AppArmor 仍由系统提供。
 
-`collect-system-sources.py` 根据 AppDir 中每个系统包的版权文件，下载并验证精确版本的 Ubuntu 源包，生成 `whale-library-0.3.1-system-third-party.tar.xz`。缓存位于 `SYSTEM_SOURCE_CACHE`（默认 `packaging/work/system-source-cache`），相同源码不重复下载。Ubuntu 构建环境需启用 `deb-src`；包内同时提供 Go 模块 NOTICE、系统包版权、应用对应源码和系统对应源码。
+`collect-system-sources.py` 根据 AppDir 中每个系统包的版权文件，下载并验证精确版本的 Ubuntu 源包，生成 `whale-library-1.0.0-system-third-party.tar.xz`。缓存位于 `SYSTEM_SOURCE_CACHE`（默认 `packaging/work/system-source-cache`），相同源码不重复下载。Ubuntu 构建环境需启用 `deb-src`；包内同时提供 Go 模块 NOTICE、系统包版权、应用对应源码和系统对应源码。
+
+GStreamer 的对应源码还包含 Bison 生成解析器证据。构建器必须是 Ubuntu 软件包 `bison 2:3.8.2+dfsg-1ubuntu0.24.04.1`；collector 核验官方 buildinfo/buildlog 的固定 SHA-256，并在隔离目录重建 `grammar.tab.c/h`。归档明确标记这些是重建证据，不冒充 Ubuntu 构建目录原件。`NOTICE` 中的 Bison-exception-2.2 只适用于解析器骨架，不改变整个应用的许可。
 
 deb 不捆绑这些系统库。Ubuntu 26.04 的 deb 原生依赖为：
 
@@ -120,14 +122,14 @@ sudo apt install libgtk-3-0t64 libwebkit2gtk-4.1-0
 AppImage 默认启动原生窗口：
 
 ```bash
-./packaging/dist/whale-library-0.3.1-x86_64.AppImage
+./packaging/dist/whale-library-1.0.0-x86_64.AppImage
 ```
 
 显式启动网页入口，并指定自己的馆藏根目录：
 
 ```bash
 LIBRARY_DIR=/path/to/your/library
-./packaging/dist/whale-library-0.3.1-x86_64.AppImage --web \
+./packaging/dist/whale-library-1.0.0-x86_64.AppImage --web \
   --listen 127.0.0.1:16882 --library "$LIBRARY_DIR"
 ```
 
@@ -142,7 +144,7 @@ whale-library-update --dist-dir /path/to/updates
 AppImage 也内置同一 Go 更新器，必须显式给出安装目录：
 
 ```bash
-./packaging/dist/whale-library-0.3.1-x86_64.AppImage --update \
+./packaging/dist/whale-library-1.0.0-x86_64.AppImage --update \
   --dist-dir /path/to/updates
 ```
 
@@ -155,33 +157,37 @@ AppImage 也内置同一 Go 更新器，必须显式给出安装目录：
 输出文件名默认为：
 
 ```text
-packaging/dist/whale-library_0.3.1-1_amd64.deb
-packaging/dist/whale-library-0.3.1-x86_64.AppImage
-packaging/dist/whale-library-0.3.1-source.tar.xz
-packaging/dist/whale-library-0.3.1-system-third-party.tar.xz
+packaging/dist/whale-library_1.0.0-1_amd64.deb
+packaging/dist/whale-library-1.0.0-x86_64.AppImage
+packaging/dist/whale-library-1.0.0-source.tar.xz
+packaging/dist/whale-library-1.0.0-system-third-party.tar.xz
 ```
+
+`dist` 只放当前这一套制品；旧版本保留在私有 `packaging/history/`，不进入源码包或新发布。`verify-release.py` 会拒绝同一发布目录里混入多套对应源码包。
 
 安装 deb 时让 apt 解析 `dpkg-shlibdeps` 生成的实际依赖：
 
 ```bash
-sudo apt install ./packaging/dist/whale-library_0.3.1-1_amd64.deb
+sudo apt install ./packaging/dist/whale-library_1.0.0-1_amd64.deb
 ```
 
 版本与公开维护者可覆盖：
 
 ```bash
-GO=go1.26.12 VERSION=0.3.1 DEBIAN_REVISION=1 \
+GO=go1.26.12 VERSION=1.0.0 DEBIAN_REVISION=1 \
   MAINTAINER='Public Name <public@example.org>' \
   DIST_DIR=/path/to/output ./packaging/build-release.sh
 ```
 
-`packaging/work/AppDir/` 和 `packaging/work/deb/` 是每次重建的暂存树。`DIST_DIR` 只影响最终产物位置，不改变暂存位置。deb、AppImage 和源码包先在 `DIST_DIR` 内的随机临时目录中生成，三者全部成功后才逐一原子替换正式文件；构建失败不会把正在使用或已验收的旧包直接覆盖成半成品。
+`packaging/work/AppDir/` 和 `packaging/work/deb/` 是默认暂存树；可用 `WORK_DIR=/path/to/work` 隔离并行构建。`DIST_DIR` 只影响最终产物位置。deb、AppImage 和源码包先在 `DIST_DIR` 内的随机临时目录中生成，三者全部成功后才逐一原子替换正式文件；构建失败不会把正在使用或已验收的旧包直接覆盖成半成品。
 
 ## 第三方 NOTICE 与项目许可证
 
-项目采用 PerryLink GPLNC-1.0（`LicenseRef-PerryLink-GPLNC-1.0`，2026-12-21 修订版）。NC 表示 No Claude，不是 NonCommercial；这是源码可用许可证，不是 OSI/FSF 认可的开源许可证，也不是 GNU GPLv3。完整 `LICENSE`、`NOTICE` 和对应源码说明 `SOURCE.txt` 随两个二进制包安装，应用内的「关于与许可」对话框显示版权、无担保声明和许可证全文。
+项目采用 MIT + No Capture License（MITNC-1.1，`LicenseRef-MITNC-1.1`）。NC 表示 No Capture，不是 NonCommercial；非排除方可以商业使用。这是源码可用许可证，不是 OSI/FSF 认可的开源许可证。完整 `LICENSE`、`NOTICE` 和源码说明 `SOURCE.txt` 随两个二进制包安装，应用内的「关于与许可」对话框显示版权、无担保声明和许可证全文。
 
-`build-source.py` 生成可重建的对应源码包。它只收集明确允许的源码、文档、测试和构建文件，排除版本库、二进制、构建暂存树、缓存、数据库、馆藏、配置与截图。分发 AppImage/deb 时必须同时提供这个源码包。
+`build-source.py` 生成可重建的对应源码包。它只收集明确允许的源码、文档、测试和构建文件，排除版本库、二进制、构建暂存树、缓存、数据库、馆藏、配置与截图。项目继续随 AppImage/deb 提供这个源码包；第三方组件的源码与许可义务仍按各自条款履行。
+
+MITNC-1.1 只覆盖第一方应用、前端、脚本和原创插件，不改标第三方组件。AppImage 保留 `libjbig0` 与 `hicolor-icon-theme` 的 GPL-2.0-or-later 许可、版权和精确对应源码；前者经 libtiff 间接动态加载，后者是聚合图标数据。不得只删除 `libjbig.so.0`，否则 libtiff 会缺少运行依赖。deb 不捆绑 `libjbig0`，用户系统中的发行版组件仍按各自许可处理。
 
 NOTICE 收集过程：
 

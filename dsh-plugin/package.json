@@ -3,7 +3,7 @@
   "version": "0.1.1",
   "description": "Launch Whale Library from DeepSeek Harness with the /library command.",
   "type": "module",
-  "license": "GPLNC-1.0",
+  "license": "SEE LICENSE IN LICENSE",
   "main": "index.mjs",
   "exports": {
     ".": "./index.mjs",

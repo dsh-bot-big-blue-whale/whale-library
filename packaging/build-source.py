@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # Whale Library - local ebook catalog and document exporter
-# Copyright (C) 2026 Whale Library contributors
-# SPDX-License-Identifier: LicenseRef-PerryLink-GPLNC-1.0
-# See LICENSE and NOTICE for full terms.
+# Copyright (c) 2026 BGV
+# SPDX-License-Identifier: LicenseRef-MITNC-1.1
+# Rights-Reserved: TDM reserved under EU 2019/790 Art. 4(3), subject to LICENSE
+# See LICENSE and NOTICE for license and attribution.
 
 """Build a reproducible corresponding-source archive without local artifacts."""
 
@@ -17,6 +18,22 @@ import tarfile
 EXCLUDED_PARTS = {".git", "__pycache__", "bin", "dist", "work"}
 SOURCE_SUFFIXES = {".go", ".js", ".mjs", ".cjs", ".css", ".html", ".txt", ".md", ".json", ".mod", ".sum", ".py", ".sh", ".svg", ".desktop", ".in", ".yml", ".yaml", ".conf"}
 EXACT_FILES = {"LICENSE", "NOTICE", "go.mod", "go.sum", "README.md", ".gitignore", "packaging/AppRun", "packaging/copyright"}
+LEGACY_LICENSE_MARKERS = (b"Perry" + b"Link", b"G" + b"PLNC", b"No " + b"Claude")
+REQUIRED_FILES = (
+    "LICENSE",
+    "NOTICE",
+    "go.mod",
+    "go.sum",
+    "cmd/library/main.go",
+    "cmd/library/web/license.txt",
+    "dsh-plugin/LICENSE",
+    "dsh-plugin/NOTICE",
+    "dsh-plugin/package.json",
+    "dsh-plugin/package-lock.json",
+    "packaging/SOURCE.txt",
+    "packaging/README.md",
+    "packaging/copyright",
+)
 
 
 def included(path: Path, root: Path) -> bool:
@@ -46,9 +63,24 @@ def main() -> None:
         raise SystemExit("source archive must be outside the source tree or in its dist directory")
     output.parent.mkdir(parents=True, exist_ok=True)
     files = sorted(path for path in root.rglob("*") if included(path, root))
-    required = [root / "LICENSE", root / "NOTICE", root / "go.mod", root / "go.sum", root / "cmd/library/main.go"]
-    if any(not path.is_file() for path in required):
-        raise SystemExit("incomplete source root")
+    missing = [name for name in REQUIRED_FILES if not (root / name).is_file()]
+    if missing:
+        raise SystemExit(f"incomplete source root; missing: {', '.join(missing)}")
+    legal_copies = {
+        "cmd/library/web/license.txt": "LICENSE",
+        "dsh-plugin/LICENSE": "LICENSE",
+        "dsh-plugin/NOTICE": "NOTICE",
+    }
+    mismatched = [name for name, canonical in legal_copies.items() if (root / name).read_bytes() != (root / canonical).read_bytes()]
+    if mismatched:
+        raise SystemExit(f"legal document mismatch: {', '.join(mismatched)}")
+    legacy = [
+        path.relative_to(root).as_posix()
+        for path in files
+        if any(marker in path.read_bytes() for marker in LEGACY_LICENSE_MARKERS)
+    ]
+    if legacy:
+        raise SystemExit(f"legacy license marker in source: {', '.join(legacy)}")
     prefix = PurePosixPath(f"whale-library-{args.version}")
     with tarfile.open(output, "w:xz", format=tarfile.PAX_FORMAT) as archive:
         for path in files:

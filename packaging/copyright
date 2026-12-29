@@ -1,17 +1,18 @@
 Whale Library packaging copyright notice
 ========================================
 
-Copyright (C) 2026 Whale Library contributors.
+Copyright (c) 2026 BGV.
 
-The whale-library application is distributed under PerryLink GPLNC-1.0,
-SPDX LicenseRef-PerryLink-GPLNC-1.0 (PerryLink edition, revised 2026-12-21).
-NC means No Claude, not NonCommercial. This is a source-available license,
-not an OSI- or FSF-approved open-source license and not GNU GPLv3.
+The original whale-library application is distributed under MIT + No Capture
+License (MITNC-1.1), SPDX-License-Identifier: LicenseRef-MITNC-1.1.
+NC means No Capture, not NonCommercial; parties outside the exclusion list
+may use it commercially. This is a source-available license, not an OSI- or
+FSF-approved open-source license.
 
-The complete license and required NOTICE are installed beside this file as
-LICENSE and NOTICE. SOURCE.txt identifies the accompanying corresponding
-source archive. The application displays copyright, warranty and license
-information through its "About and license" dialog.
+The complete license and attribution notices are installed beside this file
+as LICENSE and NOTICE. SOURCE.txt identifies the accompanying source archive.
+The application displays copyright, warranty and license information through
+its "About and license" dialog.
 
 Third-party Go module and Go runtime notices are installed under:
 

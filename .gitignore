@@ -1,6 +1,7 @@
 bin/
 packaging/work/
 packaging/dist/
+packaging/history/
 node_modules/
 __pycache__/
 .pytest_cache/
