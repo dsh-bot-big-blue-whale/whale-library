@@ -1,0 +1,26 @@
+Whale Library packaging copyright notice
+========================================
+
+Copyright (C) 2026 Whale Library contributors.
+
+The whale-library application is distributed under PerryLink GPLNC-1.0,
+SPDX LicenseRef-PerryLink-GPLNC-1.0 (PerryLink edition, revised 2026-12-21).
+NC means No Claude, not NonCommercial. This is a source-available license,
+not an OSI- or FSF-approved open-source license and not GNU GPLv3.
+
+The complete license and required NOTICE are installed beside this file as
+LICENSE and NOTICE. SOURCE.txt identifies the accompanying corresponding
+source archive. The application displays copyright, warranty and license
+information through its "About and license" dialog.
+
+Third-party Go module and Go runtime notices are installed under:
+
+    usr/share/doc/whale-library/third-party/
+
+Each third-party component retains its own copyright and license. Consult
+the individual LICENSE, COPYING, and NOTICE files in that directory and the
+machine-readable MANIFEST.json for module names and versions. Those notices
+apply only to their respective components, not to the application as a whole.
+
+The desktop SVG in this packaging directory is an original vector drawing
+created for this package. No external image or artwork is embedded in it.

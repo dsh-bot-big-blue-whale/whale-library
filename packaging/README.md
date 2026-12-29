@@ -103,7 +103,7 @@ AppImage runtime 从 [type2-runtime 官方发布页](https://github.com/AppImage
 
 构建宿主需要安装 GTK3/WebKitGTK 开发包、`fonts-noto-cjk`、`bubblewrap` 和 `xdg-dbus-proxy`。最终 AppImage 内含这些运行库、`WebKitWebProcess`、`WebKitNetworkProcess`、`WebKitGPUProcess`、injected bundle、沙箱辅助程序和 Noto CJK 字体；目标机器不需要安装它们。不要声称可运行于任意 Linux 发行版：glibc、显示服务、驱动、用户命名空间与 AppArmor 仍由系统提供。
 
-`collect-system-sources.py` 根据 AppDir 中每个系统包的版权文件，下载并验证精确版本的 Ubuntu 源包，生成 `whale-library-0.2.0-system-third-party.tar.xz`。缓存位于 `SYSTEM_SOURCE_CACHE`（默认 `packaging/work/system-source-cache`），相同源码不重复下载。Ubuntu 构建环境需启用 `deb-src`；包内同时提供 Go 模块 NOTICE、系统包版权、应用对应源码和系统对应源码。
+`collect-system-sources.py` 根据 AppDir 中每个系统包的版权文件，下载并验证精确版本的 Ubuntu 源包，生成 `whale-library-0.3.0-system-third-party.tar.xz`。缓存位于 `SYSTEM_SOURCE_CACHE`（默认 `packaging/work/system-source-cache`），相同源码不重复下载。Ubuntu 构建环境需启用 `deb-src`；包内同时提供 Go 模块 NOTICE、系统包版权、应用对应源码和系统对应源码。
 
 deb 不捆绑这些系统库。Ubuntu 26.04 的 deb 原生依赖为：
 
@@ -120,14 +120,14 @@ sudo apt install libgtk-3-0t64 libwebkit2gtk-4.1-0
 AppImage 默认启动原生窗口：
 
 ```bash
-./packaging/dist/whale-library-0.2.0-x86_64.AppImage
+./packaging/dist/whale-library-0.3.0-x86_64.AppImage
 ```
 
 显式启动网页入口，并指定自己的馆藏根目录：
 
 ```bash
 LIBRARY_DIR=/path/to/your/library
-./packaging/dist/whale-library-0.2.0-x86_64.AppImage --web \
+./packaging/dist/whale-library-0.3.0-x86_64.AppImage --web \
   --listen 127.0.0.1:16882 --library "$LIBRARY_DIR"
 ```
 
@@ -145,22 +145,22 @@ whale-library-web --listen 127.0.0.1:16882 --library "$LIBRARY_DIR"
 输出文件名默认为：
 
 ```text
-packaging/dist/whale-library_0.2.0-1_amd64.deb
-packaging/dist/whale-library-0.2.0-x86_64.AppImage
-packaging/dist/whale-library-0.2.0-source.tar.xz
-packaging/dist/whale-library-0.2.0-system-third-party.tar.xz
+packaging/dist/whale-library_0.3.0-1_amd64.deb
+packaging/dist/whale-library-0.3.0-x86_64.AppImage
+packaging/dist/whale-library-0.3.0-source.tar.xz
+packaging/dist/whale-library-0.3.0-system-third-party.tar.xz
 ```
 
 安装 deb 时让 apt 解析 `dpkg-shlibdeps` 生成的实际依赖：
 
 ```bash
-sudo apt install ./packaging/dist/whale-library_0.2.0-1_amd64.deb
+sudo apt install ./packaging/dist/whale-library_0.3.0-1_amd64.deb
 ```
 
 版本与公开维护者可覆盖：
 
 ```bash
-GO=go1.26.12 VERSION=0.2.0 DEBIAN_REVISION=1 \
+GO=go1.26.12 VERSION=0.3.0 DEBIAN_REVISION=1 \
   MAINTAINER='Public Name <public@example.org>' \
   DIST_DIR=/path/to/output ./packaging/build-release.sh
 ```

@@ -1,0 +1,21 @@
+{
+  "name": "Example custom classification",
+  "labels": {
+    "I 文学": {
+      "zh-CN": "文学",
+      "en-US": "Literature",
+      "ar-SA": "الأدب",
+      "fr-FR": "Littérature",
+      "ru-RU": "Литература",
+      "es-ES": "Literatura"
+    },
+    "I2": {
+      "zh-CN": "中国文学",
+      "en-US": "Chinese literature",
+      "ar-SA": "الأدب الصيني",
+      "fr-FR": "Littérature chinoise",
+      "ru-RU": "Китайская литература",
+      "es-ES": "Literatura china"
+    }
+  }
+}

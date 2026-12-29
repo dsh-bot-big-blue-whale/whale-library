@@ -39,7 +39,7 @@ var webFiles embed.FS
 type catalogService interface {
 	Search(context.Context, string, int, int) (catalog.SearchResult, error)
 	SearchInCategory(context.Context, string, string, int, int) (catalog.SearchResult, error)
-	Categories(context.Context) ([]catalog.CategoryCount, error)
+	Categories(context.Context) (catalog.CategoryResult, error)
 	OpenBook(context.Context, string) (catalog.BookFile, error)
 }
 
@@ -74,19 +74,19 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			h.json(w, 405, map[string]string{"error": "只支持读取"})
 			return
 		}
-		items, err := h.catalog.Categories(r.Context())
+		result, err := h.catalog.Categories(r.Context())
 		if err != nil {
 			h.json(w, 503, map[string]string{"error": "分类目录暂不可用"})
 			return
 		}
-		h.json(w, 200, map[string]any{"items": items})
+		h.json(w, 200, result)
 	case "/api/health":
 		if r.Method != http.MethodGet {
 			h.json(w, 405, map[string]string{"error": "只支持读取"})
 			return
 		}
 		h.json(w, 200, map[string]bool{"ok": true})
-	case "/", "/app.js", "/style.css":
+	case "/", "/app.js", "/style.css", "/license.txt", "/notice.txt":
 		h.static(w, r)
 	default:
 		h.json(w, 404, map[string]string{"error": "页面不存在"})

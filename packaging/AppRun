@@ -1,0 +1,49 @@
+#!/bin/sh
+# Whale Library - local ebook catalog and document exporter
+# Copyright (C) 2026 Whale Library contributors
+# SPDX-License-Identifier: LicenseRef-PerryLink-GPLNC-1.0
+# See LICENSE and NOTICE for full terms.
+set -eu
+
+APPDIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+OWD=${OWD:-$PWD}
+export OWD
+usr="$APPDIR/usr"
+export PATH="$usr/bin:$PATH"
+export LD_LIBRARY_PATH="$usr/lib:$usr/lib/x86_64-linux-gnu:$usr/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export XDG_DATA_DIRS="$usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+export GTK_DATA_PREFIX="$APPDIR"
+export GTK_EXE_PREFIX="$usr"
+export GSETTINGS_SCHEMA_DIR="$usr/share/glib-2.0/schemas"
+if [ -f "$APPDIR/etc/fonts/fonts.conf" ]; then
+    export FONTCONFIG_FILE="$APPDIR/etc/fonts/fonts.conf"
+fi
+export GI_TYPELIB_PATH="$usr/lib/girepository-1.0"
+export GIO_MODULE_DIR="$usr/lib/gio/modules"
+export GDK_BACKEND="${GDK_BACKEND:-x11}"
+export __EGL_VENDOR_LIBRARY_DIRS="$APPDIR/usr/share/glvnd/egl_vendor.d:/usr/share/glvnd/egl_vendor.d"
+export LIBGL_DRIVERS_PATH="$APPDIR/usr/lib/dri"
+if [ ! -d /dev/dri ]; then
+    export LIBGL_ALWAYS_SOFTWARE="${LIBGL_ALWAYS_SOFTWARE:-1}"
+    export GALLIUM_DRIVER="${GALLIUM_DRIVER:-llvmpipe}"
+    export WEBKIT_DISABLE_DMABUF_RENDERER="${WEBKIT_DISABLE_DMABUF_RENDERER:-1}"
+    export WEBKIT_DISABLE_COMPOSITING_MODE="${WEBKIT_DISABLE_COMPOSITING_MODE:-1}"
+fi
+for gtk in "$usr"/lib/gtk-*.0; do
+    if [ -d "$gtk" ]; then export GTK_PATH="$gtk"; break; fi
+done
+for cache in "$usr"/lib/gdk-pixbuf-2.0/*/loaders.cache; do
+    if [ -f "$cache" ]; then export GDK_PIXBUF_MODULE_FILE="$cache"; break; fi
+done
+for cache in "$usr"/lib/gtk-3.0/*/immodules.cache; do
+    if [ -f "$cache" ]; then export GTK_IM_MODULE_FILE="$cache"; break; fi
+done
+for bundle in "$usr"/lib/webkit*gtk-*/injected-bundle/*.so; do
+    if [ -e "$bundle" ]; then export WEBKIT_INJECTED_BUNDLE_PATH="${bundle%/*}/"; break; fi
+done
+if [ "${1:-}" = "--web" ]; then
+    shift
+    exec "$usr/bin/whale-library-web" "$@"
+fi
+cd "$usr/lib"
+exec "$usr/bin/whale-library" "$@"

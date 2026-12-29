@@ -1,0 +1,5 @@
+# Host-only command launcher; no remote library contents or credentials.
+- insert:
+    - id: whale-library
+      name: 'dsh-whale-library'
+      config: {}

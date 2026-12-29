@@ -16,7 +16,7 @@ APP_DIR="$WORK_DIR/AppDir"
 DEB_DIR="$WORK_DIR/deb"
 NOTICE_DIR="$WORK_DIR/third-party"
 SYSTEM_SOURCE_CACHE=${SYSTEM_SOURCE_CACHE:-"$WORK_DIR/system-source-cache"}
-VERSION=${VERSION:-0.2.0}
+VERSION=${VERSION:-0.3.0}
 DEBIAN_REVISION=${DEBIAN_REVISION:-1}
 MAINTAINER=${MAINTAINER:-Whale Library Contributors}
 SKIP_BUILD=${SKIP_BUILD:-0}
@@ -295,6 +295,7 @@ DEB_PATH="$DIST_DIR/whale-library_${VERSION}-${DEBIAN_REVISION}_amd64.deb"
 APPIMAGE_PATH="$DIST_DIR/whale-library-${VERSION}-x86_64.AppImage"
 SOURCE_PATH="$DIST_DIR/whale-library-${VERSION}-source.tar.xz"
 SYSTEM_SOURCE_PATH="$DIST_DIR/whale-library-${VERSION}-system-third-party.tar.xz"
+CHECKSUMS_PATH="$DIST_DIR/SHA256SUMS"
 RELEASE_TEMP=$(mktemp -d "$DIST_DIR/.release-tmp.XXXXXX")
 cleanup_release_temp() {
     if [[ -n "${RELEASE_TEMP:-}" && -d "$RELEASE_TEMP" && "$RELEASE_TEMP" == "$DIST_DIR"/.release-tmp.* ]]; then
@@ -336,6 +337,18 @@ mv -f -- "$RELEASE_TEMP/source.tar.xz" "$SOURCE_PATH"
 if [[ -f "$RELEASE_TEMP/system-third-party.tar.xz" ]]; then
     mv -f -- "$RELEASE_TEMP/system-third-party.tar.xz" "$SYSTEM_SOURCE_PATH"
 fi
+checksum_files=("$DEB_PATH" "$SOURCE_PATH")
+if [[ -f "$APPIMAGE_PATH" ]]; then
+    checksum_files+=("$APPIMAGE_PATH")
+fi
+if [[ -f "$SYSTEM_SOURCE_PATH" ]]; then
+    checksum_files+=("$SYSTEM_SOURCE_PATH")
+fi
+(
+    cd "$DIST_DIR"
+    sha256sum -- "${checksum_files[@]##*/}" > "$RELEASE_TEMP/SHA256SUMS"
+)
+mv -f -- "$RELEASE_TEMP/SHA256SUMS" "$CHECKSUMS_PATH"
 cleanup_release_temp
 trap - EXIT
 
@@ -348,3 +361,4 @@ printf '  %s\n' "$SOURCE_PATH"
 if [[ -f "$SYSTEM_SOURCE_PATH" ]]; then
     printf '  %s\n' "$SYSTEM_SOURCE_PATH"
 fi
+printf '  %s\n' "$CHECKSUMS_PATH"

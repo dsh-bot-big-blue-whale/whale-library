@@ -1,0 +1,76 @@
+{
+  "name": "",
+  "labels": {
+    "A 马克思主义、列宁主义、毛泽东思想、邓小平理论": {
+      "zh-CN": "马克思主义、列宁主义、毛泽东思想、邓小平理论",
+      "en-US": "Marxism, Leninism, Mao Zedong Thought and Deng Xiaoping Theory",
+      "ar-SA": "الماركسية واللينينية وفكر ماو تسي تونغ ونظرية دنغ شياو بينغ",
+      "fr-FR": "Marxisme, léninisme, pensée de Mao Zedong et théorie de Deng Xiaoping",
+      "ru-RU": "Марксизм, ленинизм, идеи Мао Цзэдуна и теория Дэн Сяопина",
+      "es-ES": "Marxismo, leninismo, pensamiento de Mao Zedong y teoría de Deng Xiaoping"
+    },
+    "B 哲学、宗教": {
+      "zh-CN": "哲学、宗教", "en-US": "Philosophy and religion", "ar-SA": "الفلسفة والدين", "fr-FR": "Philosophie et religion", "ru-RU": "Философия и религия", "es-ES": "Filosofía y religión"
+    },
+    "C 社会科学总论": {
+      "zh-CN": "社会科学总论", "en-US": "Social sciences: general works", "ar-SA": "العلوم الاجتماعية: أعمال عامة", "fr-FR": "Sciences sociales : généralités", "ru-RU": "Общественные науки: общие труды", "es-ES": "Ciencias sociales: obras generales"
+    },
+    "D 政治、法律": {
+      "zh-CN": "政治、法律", "en-US": "Political science and law", "ar-SA": "العلوم السياسية والقانون", "fr-FR": "Science politique et droit", "ru-RU": "Политология и право", "es-ES": "Ciencia política y derecho"
+    },
+    "E 军事": {
+      "zh-CN": "军事", "en-US": "Military science", "ar-SA": "العلوم العسكرية", "fr-FR": "Sciences militaires", "ru-RU": "Военная наука", "es-ES": "Ciencias militares"
+    },
+    "F 经济": {
+      "zh-CN": "经济", "en-US": "Economics", "ar-SA": "الاقتصاد", "fr-FR": "Économie", "ru-RU": "Экономика", "es-ES": "Economía"
+    },
+    "G 文化、科学、教育、体育": {
+      "zh-CN": "文化、科学、教育、体育", "en-US": "Culture, science, education and sport", "ar-SA": "الثقافة والعلوم والتعليم والرياضة", "fr-FR": "Culture, science, éducation et sport", "ru-RU": "Культура, наука, образование и спорт", "es-ES": "Cultura, ciencia, educación y deporte"
+    },
+    "H 语言、文字": {
+      "zh-CN": "语言、文字", "en-US": "Language and linguistics", "ar-SA": "اللغة وعلم اللغة", "fr-FR": "Langue et linguistique", "ru-RU": "Язык и языкознание", "es-ES": "Lengua y lingüística"
+    },
+    "I 文学": {
+      "zh-CN": "文学", "en-US": "Literature", "ar-SA": "الأدب", "fr-FR": "Littérature", "ru-RU": "Литература", "es-ES": "Literatura"
+    },
+    "J 艺术": {
+      "zh-CN": "艺术", "en-US": "Arts", "ar-SA": "الفنون", "fr-FR": "Arts", "ru-RU": "Искусство", "es-ES": "Artes"
+    },
+    "K 历史、地理": {
+      "zh-CN": "历史、地理", "en-US": "History and geography", "ar-SA": "التاريخ والجغرافيا", "fr-FR": "Histoire et géographie", "ru-RU": "История и география", "es-ES": "Historia y geografía"
+    },
+    "N 自然科学总论": {
+      "zh-CN": "自然科学总论", "en-US": "Natural sciences: general works", "ar-SA": "العلوم الطبيعية: أعمال عامة", "fr-FR": "Sciences naturelles : généralités", "ru-RU": "Естественные науки: общие труды", "es-ES": "Ciencias naturales: obras generales"
+    },
+    "O 数理科学和化学": {
+      "zh-CN": "数理科学和化学", "en-US": "Mathematics, physics and chemistry", "ar-SA": "الرياضيات والفيزياء والكيمياء", "fr-FR": "Mathématiques, physique et chimie", "ru-RU": "Математика, физика и химия", "es-ES": "Matemáticas, física y química"
+    },
+    "P 天文学、地球科学": {
+      "zh-CN": "天文学、地球科学", "en-US": "Astronomy and Earth sciences", "ar-SA": "علم الفلك وعلوم الأرض", "fr-FR": "Astronomie et sciences de la Terre", "ru-RU": "Астрономия и науки о Земле", "es-ES": "Astronomía y ciencias de la Tierra"
+    },
+    "Q 生物科学": {
+      "zh-CN": "生物科学", "en-US": "Biological sciences", "ar-SA": "العلوم البيولوجية", "fr-FR": "Sciences biologiques", "ru-RU": "Биологические науки", "es-ES": "Ciencias biológicas"
+    },
+    "R 医药、卫生": {
+      "zh-CN": "医药、卫生", "en-US": "Medicine and health", "ar-SA": "الطب والصحة", "fr-FR": "Médecine et santé", "ru-RU": "Медицина и здравоохранение", "es-ES": "Medicina y salud"
+    },
+    "S 农业科学": {
+      "zh-CN": "农业科学", "en-US": "Agricultural sciences", "ar-SA": "العلوم الزراعية", "fr-FR": "Sciences agricoles", "ru-RU": "Сельскохозяйственные науки", "es-ES": "Ciencias agrícolas"
+    },
+    "T 工业技术": {
+      "zh-CN": "工业技术", "en-US": "Industrial technology", "ar-SA": "التكنولوجيا الصناعية", "fr-FR": "Technologie industrielle", "ru-RU": "Промышленные технологии", "es-ES": "Tecnología industrial"
+    },
+    "U 交通运输": {
+      "zh-CN": "交通运输", "en-US": "Transportation", "ar-SA": "النقل والمواصلات", "fr-FR": "Transports", "ru-RU": "Транспорт", "es-ES": "Transporte"
+    },
+    "V 航空、航天": {
+      "zh-CN": "航空、航天", "en-US": "Aviation and aerospace", "ar-SA": "الطيران والفضاء", "fr-FR": "Aéronautique et aérospatiale", "ru-RU": "Авиация и космонавтика", "es-ES": "Aviación y aeroespacial"
+    },
+    "X 环境科学、安全科学": {
+      "zh-CN": "环境科学、安全科学", "en-US": "Environmental science and safety science", "ar-SA": "علوم البيئة وعلوم السلامة", "fr-FR": "Sciences de l’environnement et de la sécurité", "ru-RU": "Науки об окружающей среде и безопасности", "es-ES": "Ciencias ambientales y de la seguridad"
+    },
+    "Z 综合性图书": {
+      "zh-CN": "综合性图书", "en-US": "General works", "ar-SA": "أعمال عامة", "fr-FR": "Ouvrages généraux", "ru-RU": "Общие труды", "es-ES": "Obras generales"
+    }
+  }
+}

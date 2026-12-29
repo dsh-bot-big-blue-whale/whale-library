@@ -39,18 +39,20 @@ var buildHook func(string)
 
 type Config struct {
 	LibraryDir, MetadataDir, Manifest, BaseTSV, DeltaTSV, IndexPath string
+	TaxonomyPath                                                    string `json:"taxonomy_path,omitempty"`
 }
 
 type Book struct {
-	ID       string `json:"id"`
-	Title    string `json:"title"`
-	Author   string `json:"author"`
-	Language string `json:"language"`
-	Path     string `json:"path"`
-	Category string `json:"category"`
-	Code     string `json:"code"`
-	Format   string `json:"format"`
-	Size     int64  `json:"size"`
+	ID             string            `json:"id"`
+	Title          string            `json:"title"`
+	Author         string            `json:"author"`
+	Language       string            `json:"language"`
+	Path           string            `json:"path"`
+	Category       string            `json:"category"`
+	Code           string            `json:"code"`
+	Format         string            `json:"format"`
+	Size           int64             `json:"size"`
+	CategoryLabels map[string]string `json:"category_labels,omitempty"`
 }
 
 // BookFile 是已经在受控馆藏目录内安全打开的文件。
@@ -62,23 +64,39 @@ type BookFile struct {
 }
 
 type SearchResult struct {
-	Items   []Book `json:"items"`
-	Total   int    `json:"total"`
-	Indexed int    `json:"indexed"`
-	Updated string `json:"updated"`
+	Items            []Book `json:"items"`
+	Total            int    `json:"total"`
+	Indexed          int    `json:"indexed"`
+	Updated          string `json:"updated"`
+	Taxonomy         string `json:"taxonomy,omitempty"`
+	TaxonomyRevision string `json:"taxonomy_revision,omitempty"`
+	TaxonomyError    string `json:"taxonomy_error,omitempty"`
 }
 
 type CategoryCount struct {
-	Name  string `json:"name"`
-	Count int    `json:"count"`
+	Name   string            `json:"name"`
+	Count  int               `json:"count"`
+	Labels map[string]string `json:"labels,omitempty"`
+}
+
+type CategoryResult struct {
+	Items            []CategoryCount `json:"items"`
+	Taxonomy         string          `json:"taxonomy,omitempty"`
+	TaxonomyRevision string          `json:"taxonomy_revision,omitempty"`
+	TaxonomyError    string          `json:"taxonomy_error,omitempty"`
 }
 
 type Catalog struct {
-	cfg     Config
-	mu      sync.RWMutex
-	refresh chan struct{}
-	db      *sql.DB
-	stamp   string
+	cfg              Config
+	mu               sync.RWMutex
+	refresh          chan struct{}
+	db               *sql.DB
+	stamp            string
+	taxonomyStamp    string
+	taxonomyBadStamp string
+	taxonomyName     string
+	taxonomy         map[string]map[string]string
+	taxonomyError    string
 }
 
 const indexVersion = "5"
@@ -123,8 +141,14 @@ func (c *Catalog) Refresh(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	taxonomyStamp, taxonomyCheckErr := currentTaxonomyStamp(c.cfg)
+	if taxonomyCheckErr != nil {
+		taxonomyStamp = "check-error:" + taxonomyCheckErr.Error()
+	}
 	c.mu.RLock()
-	same := c.db != nil && stamp == c.stamp
+	validTaxonomy := taxonomyStamp == c.taxonomyStamp && c.taxonomyError == ""
+	badTaxonomy := taxonomyStamp == c.taxonomyBadStamp && c.taxonomyError != ""
+	same := c.db != nil && stamp == c.stamp && (validTaxonomy || badTaxonomy)
 	c.mu.RUnlock()
 	if same {
 		return nil
@@ -137,7 +161,43 @@ func (c *Catalog) Refresh(ctx context.Context) error {
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	validTaxonomy = taxonomyStamp == c.taxonomyStamp && c.taxonomyError == ""
+	badTaxonomy = taxonomyStamp == c.taxonomyBadStamp && c.taxonomyError != ""
+	if c.db != nil && stamp == c.stamp && (validTaxonomy || badTaxonomy) {
+		return nil
+	}
+	loadTaxonomy := c.db == nil || (taxonomyStamp != c.taxonomyStamp && taxonomyStamp != c.taxonomyBadStamp) || (taxonomyStamp == c.taxonomyStamp && c.taxonomyError != "")
+	var taxonomy taxonomyDocument
+	if loadTaxonomy {
+		if taxonomyCheckErr != nil {
+			err = taxonomyCheckErr
+		} else {
+			observedStamp := taxonomyStamp
+			taxonomy, taxonomyStamp, err = readTaxonomy(c.cfg)
+			if err != nil {
+				taxonomyStamp = observedStamp
+			}
+		}
+		if err != nil {
+			if c.taxonomyStamp == "" {
+				return err
+			}
+			// A partially written or temporarily missing custom file must not
+			// make the existing catalog unavailable. Keep serving the last valid
+			// labels and expose a warning until a later refresh succeeds.
+			c.taxonomyBadStamp = taxonomyStamp
+			c.taxonomyError = err.Error()
+			loadTaxonomy = false
+		}
+	}
 	if c.db != nil && stamp == c.stamp {
+		if loadTaxonomy {
+			c.taxonomyStamp = taxonomyStamp
+			c.taxonomyName = taxonomy.Name
+			c.taxonomy = taxonomy.Labels
+			c.taxonomyBadStamp = ""
+			c.taxonomyError = ""
+		}
 		return nil
 	}
 	if storedStamp(c.cfg.IndexPath) != stamp || storedVersion(c.cfg.IndexPath) != indexVersion {
@@ -168,6 +228,13 @@ func (c *Catalog) Refresh(ctx context.Context) error {
 	old := c.db
 	c.db = db
 	c.stamp = stamp
+	if loadTaxonomy {
+		c.taxonomyStamp = taxonomyStamp
+		c.taxonomyName = taxonomy.Name
+		c.taxonomy = taxonomy.Labels
+		c.taxonomyBadStamp = ""
+		c.taxonomyError = ""
+	}
 	if old != nil {
 		_ = old.Close()
 	}
@@ -774,6 +841,9 @@ func (c *Catalog) SearchInCategory(ctx context.Context, query, category string, 
 	}
 	var result SearchResult
 	result.Items = []Book{}
+	result.Taxonomy = c.taxonomyName
+	result.TaxonomyRevision = c.taxonomyStamp
+	result.TaxonomyError = c.taxonomyError
 	if err := c.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM books"+where, params...).Scan(&result.Total); err != nil {
 		return SearchResult{}, err
 	}
@@ -790,6 +860,11 @@ func (c *Catalog) SearchInCategory(ctx context.Context, query, category string, 
 		if err := rows.Scan(&b.ID, &b.Title, &b.Author, &b.Language, &b.Path, &b.Category, &b.Code, &b.Format, &b.Size); err != nil {
 			return SearchResult{}, err
 		}
+		labels := c.taxonomy[b.Code]
+		if len(labels) == 0 {
+			labels = c.taxonomy[b.Category]
+		}
+		b.CategoryLabels = cloneLabels(labels)
 		result.Items = append(result.Items, b)
 	}
 	if err := rows.Err(); err != nil {
@@ -804,24 +879,25 @@ func (c *Catalog) SearchInCategory(ctx context.Context, query, category string, 
 	return result, nil
 }
 
-func (c *Catalog) Categories(ctx context.Context) ([]CategoryCount, error) {
+func (c *Catalog) Categories(ctx context.Context) (CategoryResult, error) {
 	if err := c.Refresh(ctx); err != nil {
-		return nil, err
+		return CategoryResult{}, err
 	}
 	c.mu.RLock()
 	defer c.mu.RUnlock()
 	rows, err := c.db.QueryContext(ctx, "SELECT category,COUNT(*) FROM books GROUP BY category ORDER BY category")
 	if err != nil {
-		return nil, err
+		return CategoryResult{}, err
 	}
 	defer rows.Close()
-	result := []CategoryCount{}
+	result := CategoryResult{Items: []CategoryCount{}, Taxonomy: c.taxonomyName, TaxonomyRevision: c.taxonomyStamp, TaxonomyError: c.taxonomyError}
 	for rows.Next() {
 		var item CategoryCount
 		if err := rows.Scan(&item.Name, &item.Count); err != nil {
-			return nil, err
+			return CategoryResult{}, err
 		}
-		result = append(result, item)
+		item.Labels = cloneLabels(c.taxonomy[item.Name])
+		result.Items = append(result.Items, item)
 	}
 	return result, rows.Err()
 }

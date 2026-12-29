@@ -15,8 +15,8 @@ import tarfile
 
 
 EXCLUDED_PARTS = {".git", "__pycache__", "bin", "dist", "work"}
-SOURCE_SUFFIXES = {".go", ".js", ".css", ".html", ".txt", ".md", ".json", ".mod", ".sum", ".py", ".sh", ".svg", ".desktop"}
-EXACT_FILES = {"LICENSE", "NOTICE", "go.mod", "go.sum", "README.md"}
+SOURCE_SUFFIXES = {".go", ".js", ".mjs", ".cjs", ".css", ".html", ".txt", ".md", ".json", ".mod", ".sum", ".py", ".sh", ".svg", ".desktop", ".in", ".yml", ".yaml"}
+EXACT_FILES = {"LICENSE", "NOTICE", "go.mod", "go.sum", "README.md", ".gitignore", "packaging/AppRun", "packaging/copyright"}
 
 
 def included(path: Path, root: Path) -> bool:
@@ -24,6 +24,8 @@ def included(path: Path, root: Path) -> bool:
     if not path.is_file() or path.is_symlink() or any(part in EXCLUDED_PARTS for part in relative.parts):
         return False
     if relative.as_posix() in EXACT_FILES:
+        return True
+    if path.name in {"LICENSE", "NOTICE"}:
         return True
     if path.suffix == ".png":
         return relative.as_posix() == "packaging/whale-library.png"

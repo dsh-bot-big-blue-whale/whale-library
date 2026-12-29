@@ -1,0 +1,35 @@
+{
+  "name": "dsh-whale-library",
+  "version": "0.1.1",
+  "description": "Launch Whale Library from DeepSeek Harness with the /library command.",
+  "type": "module",
+  "license": "GPLNC-1.0",
+  "main": "index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "host": "index.mjs",
+    "bundle": {
+      "patch": "./cordis.patch.yml",
+      "platforms": ["linux"]
+    }
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": "^0.3.0-rc.4"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "files": [
+    "index.mjs",
+    "cordis.patch.yml",
+    "lib/",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ]
+}

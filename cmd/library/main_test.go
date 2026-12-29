@@ -29,6 +29,7 @@ type stubCatalog struct {
 	query         string
 	category      string
 	categories    []catalog.CategoryCount
+	taxonomy      string
 	limit, offset int
 }
 
@@ -55,24 +56,36 @@ func (s *stubCatalog) SearchInCategory(ctx context.Context, q, category string, 
 	s.category = category
 	return s.Search(ctx, q, limit, offset)
 }
-func (s *stubCatalog) Categories(context.Context) ([]catalog.CategoryCount, error) {
-	return s.categories, s.err
+func (s *stubCatalog) Categories(context.Context) (catalog.CategoryResult, error) {
+	return catalog.CategoryResult{Items: s.categories, Taxonomy: s.taxonomy}, s.err
 }
 
 func testServer(t *testing.T, cat *stubCatalog) http.Handler {
 	t.Helper()
 	return newHandler(cat, "127.0.0.1:16882", fstest.MapFS{
-		"index.html": {Data: []byte("<html>图书馆</html>")},
-		"app.js":     {Data: []byte("ok")},
-		"style.css":  {Data: []byte("ok")},
+		"index.html":  {Data: []byte("<html>图书馆</html>")},
+		"app.js":      {Data: []byte("ok")},
+		"style.css":   {Data: []byte("ok")},
+		"license.txt": {Data: []byte("GPLNC")},
+		"notice.txt":  {Data: []byte("NOTICE")},
 	})
 }
 
+func TestLegalTextRoutes(t *testing.T) {
+	h := testServer(t, &stubCatalog{})
+	for path, text := range map[string]string{"/license.txt": "GPLNC", "/notice.txt": "NOTICE"} {
+		w := request(t, h, http.MethodGet, path)
+		if w.Code != 200 || !strings.Contains(w.Body.String(), text) {
+			t.Fatalf("%s: %d %s", path, w.Code, w.Body)
+		}
+	}
+}
+
 func TestCategoriesAndCategorySearch(t *testing.T) {
-	cat := &stubCatalog{categories: []catalog.CategoryCount{{Name: "I 文学", Count: 12}}}
+	cat := &stubCatalog{categories: []catalog.CategoryCount{{Name: "I 文学", Count: 12}}, taxonomy: "示范分类"}
 	h := testServer(t, cat)
 	w := request(t, h, http.MethodGet, "/api/categories")
-	if w.Code != 200 || !strings.Contains(w.Body.String(), "I 文学") {
+	if w.Code != 200 || !strings.Contains(w.Body.String(), "I 文学") || !strings.Contains(w.Body.String(), "示范分类") {
 		t.Fatalf("categories: %d %s", w.Code, w.Body)
 	}
 	w = request(t, h, http.MethodGet, "/api/search?category=I+%E6%96%87%E5%AD%A6")

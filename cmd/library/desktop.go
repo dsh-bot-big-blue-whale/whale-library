@@ -13,6 +13,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"flag"
+	"fmt"
 	"io"
 	"io/fs"
 	"log"
@@ -65,11 +66,11 @@ func (h *catalogHub) SearchInCategory(ctx context.Context, q, category string, l
 	}
 	return h.cat.SearchInCategory(ctx, q, category, limit, offset)
 }
-func (h *catalogHub) Categories(ctx context.Context) ([]catalog.CategoryCount, error) {
+func (h *catalogHub) Categories(ctx context.Context) (catalog.CategoryResult, error) {
 	h.mu.RLock()
 	defer h.mu.RUnlock()
 	if h.cat == nil {
-		return nil, appconfig.ErrLibraryRequired
+		return catalog.CategoryResult{}, appconfig.ErrLibraryRequired
 	}
 	return h.cat.Categories(ctx)
 }
@@ -244,13 +245,20 @@ func runDesktop(args []string) error {
 	flags := flag.NewFlagSet("whale-library", flag.ContinueOnError)
 	library := flags.String("library", "", "覆盖用户配置中的馆藏根目录")
 	metadata := flags.String("metadata", "", "覆盖元数据目录")
+	taxonomy := flags.String("taxonomy", "", "覆盖多语言分类 JSON 路径")
 	index := flags.String("index", "", "覆盖索引缓存路径")
+	showVersion := flags.Bool("version", false, "显示版本")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
 	*library = invocationPath(*library)
 	*metadata = invocationPath(*metadata)
+	*taxonomy = invocationPath(*taxonomy)
 	*index = invocationPath(*index)
+	if *showVersion {
+		fmt.Printf("whale-library %s\n", version)
+		return nil
+	}
 	cfg, loadErr := appconfig.Load()
 	if *library != "" {
 		cfg.LibraryDir = *library
@@ -258,6 +266,9 @@ func runDesktop(args []string) error {
 	}
 	if *metadata != "" {
 		cfg.MetadataDir = *metadata
+	}
+	if *taxonomy != "" {
+		cfg.TaxonomyPath = *taxonomy
 	}
 	hub := &catalogHub{}
 	startupError := ""

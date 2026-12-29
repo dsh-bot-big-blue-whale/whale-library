@@ -1,0 +1,17 @@
+# Whale Library - local ebook catalog and document exporter
+# Copyright (C) 2026 Whale Library contributors
+# SPDX-License-Identifier: LicenseRef-PerryLink-GPLNC-1.0
+# See LICENSE and NOTICE for full terms.
+
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=更新馆藏书架
+GenericName=本地图书馆更新器
+Comment=下载、校验并安装最新馆藏书架 AppImage
+Exec="@PROJECT_ROOT@/更新馆藏书架.sh"
+Path=@PROJECT_ROOT@
+Icon=@PROJECT_ROOT@/packaging/whale-library.png
+Terminal=true
+StartupNotify=false
+Categories=Utility;

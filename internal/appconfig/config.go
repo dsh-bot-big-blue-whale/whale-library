@@ -20,11 +20,12 @@ import (
 var ErrLibraryRequired = errors.New("请先选择馆藏根目录")
 
 type Config struct {
-	LibraryDir  string `json:"library_dir"`
-	MetadataDir string `json:"metadata_dir"`
-	Manifest    string `json:"manifest"`
-	BaseTSV     string `json:"base_tsv"`
-	DeltaTSV    string `json:"delta_tsv"`
+	LibraryDir   string `json:"library_dir"`
+	MetadataDir  string `json:"metadata_dir"`
+	Manifest     string `json:"manifest"`
+	BaseTSV      string `json:"base_tsv"`
+	DeltaTSV     string `json:"delta_tsv"`
+	TaxonomyPath string `json:"taxonomy_path,omitempty"`
 }
 
 func Defaults() Config {
@@ -135,6 +136,9 @@ func Save(c Config) error {
 }
 
 func resolve(root, path string) string {
+	if path == "" {
+		return ""
+	}
 	if filepath.IsAbs(path) {
 		return filepath.Clean(path)
 	}
@@ -149,15 +153,16 @@ func (c Config) CatalogConfig() (catalog.Config, error) {
 	if err != nil {
 		return catalog.Config{}, err
 	}
-	identity := c.LibraryDir + "\n" + c.MetadataDir + "\n" + c.Manifest + "\n" + c.BaseTSV + "\n" + c.DeltaTSV
+	identity := c.LibraryDir + "\n" + c.MetadataDir + "\n" + c.Manifest + "\n" + c.BaseTSV + "\n" + c.DeltaTSV + "\n" + c.TaxonomyPath
 	digest := sha256.Sum256([]byte(identity))
 	name := "index-" + hex.EncodeToString(digest[:])[:16] + ".sqlite"
 	return catalog.Config{
-		LibraryDir:  resolve(c.LibraryDir, "藏书"),
-		MetadataDir: resolve(c.LibraryDir, c.MetadataDir),
-		Manifest:    resolve(c.LibraryDir, c.Manifest),
-		BaseTSV:     c.BaseTSV,
-		DeltaTSV:    c.DeltaTSV,
-		IndexPath:   filepath.Join(cache, "whale-library", name),
+		LibraryDir:   resolve(c.LibraryDir, "藏书"),
+		MetadataDir:  resolve(c.LibraryDir, c.MetadataDir),
+		Manifest:     resolve(c.LibraryDir, c.Manifest),
+		BaseTSV:      c.BaseTSV,
+		DeltaTSV:     c.DeltaTSV,
+		TaxonomyPath: resolve(c.LibraryDir, c.TaxonomyPath),
+		IndexPath:    filepath.Join(cache, "whale-library", name),
 	}, nil
 }

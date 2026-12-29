@@ -1,57 +1,58 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>馆藏书架</title>
+  <title data-i18n="appTitle">馆藏书架</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <section id="librarySetup" class="setup" hidden aria-labelledby="setupTitle">
   <div class="setup-card" role="dialog" aria-modal="true" aria-describedby="setupDescription">
-    <span class="logo">书</span>
-    <h1 id="setupTitle">选择馆藏根目录</h1>
-    <p id="setupDescription">选择包含“管理”和“藏书”的目录。程序只读取馆藏，把用户设置保存在系统配置目录，把检索索引保存在系统缓存目录。</p>
+    <span class="logo" data-i18n="brandMark" aria-hidden="true">书</span>
+    <h1 id="setupTitle" data-i18n="setupTitle">选择馆藏根目录</h1>
+    <p id="setupDescription" data-i18n="setupDescription">选择包含“管理”和“藏书”的目录。程序只读取馆藏，把用户设置保存在系统配置目录，把检索索引保存在系统缓存目录。</p>
     <code>管理/藏书文件清单.list<br>管理/中图三级.tsv<br>管理/中图三级增量.tsv</code>
-    <button id="chooseLibrary" type="button">选择目录并建立索引</button>
+    <button id="chooseLibrary" type="button" data-i18n="chooseLibrary">选择目录并建立索引</button>
     <p id="setupMessage" role="status"></p>
   </div>
 </section>
 <header class="topbar">
-  <div class="brand"><span class="logo">书</span><div><strong>馆藏书架</strong><small>本机图书馆</small></div></div>
+  <div class="brand"><span class="logo" data-i18n="brandMark" aria-hidden="true">书</span><div><strong data-i18n="appTitle">馆藏书架</strong><small data-i18n="appSubtitle">本机图书馆</small></div></div>
+  <div class="language-control"><label for="languageSelector" data-i18n="languageLabel">语言</label><select id="languageSelector"><option value="zh-CN">中文</option><option value="en-US">English</option><option value="ar-SA">العربية</option><option value="fr-FR">Français</option><option value="ru-RU">Русский</option><option value="es-ES">Español</option></select></div>
   <form id="searchForm" class="search" role="search">
-    <label class="sr-only" for="query">检索馆藏</label>
-    <input id="query" maxlength="80" autocomplete="off" placeholder="输入书名、作者、分类号或文件路径">
-    <button type="submit">检索</button>
+    <label class="sr-only" for="query" data-i18n="searchLabel">检索馆藏</label>
+    <input id="query" maxlength="80" autocomplete="off" data-i18n-placeholder="searchPlaceholder" placeholder="输入书名、作者、分类号或文件路径">
+    <button type="submit" data-i18n="searchSubmit">检索</button>
   </form>
 </header>
 <main class="workspace">
   <aside class="sidebar">
-    <div class="side-heading"><span>中图分类</span><small>按当前在架目录统计</small></div>
-    <nav id="categoryList" class="category-list" aria-label="馆藏分类"><button class="active" data-category="">全部馆藏</button></nav>
-    <div class="side-note">点击分类筛选书目<br>检索时只查当前分类</div>
+    <div class="side-heading"><span id="taxonomyTitle" data-i18n="taxonomy">分类</span><small data-i18n="taxonomySubtitle">按当前在架目录统计</small></div>
+    <nav id="categoryList" class="category-list" data-i18n-aria-label="categoryListLabel" aria-label="馆藏分类"><button class="active" data-category="" data-i18n="allBooks">全部馆藏</button></nav>
+    <div class="side-note"><span data-i18n="categoryHint1">点击分类筛选书目</span><br><span data-i18n="categoryHint2">检索时只查当前分类</span></div>
   </aside>
   <section class="content">
-    <div class="result-head"><div><p class="eyebrow">LOCAL COLLECTION</p><h1 id="catalogTitle">全部馆藏</h1></div><span id="message" role="status">正在读取索引…</span></div>
-    <div class="quick" aria-label="快速检索"><span>快速检索</span><button data-query="红楼梦">红楼梦</button><button data-query="数学">数学</button><button data-query="电化学">电化学</button><button data-query="I24">I24</button><button data-query="O64">O64</button></div>
+    <div class="result-head"><div><p class="eyebrow" data-i18n="localCollection">本机馆藏</p><h1 id="catalogTitle">全部馆藏</h1></div><span id="message" role="status">正在读取索引…</span></div>
+    <div class="quick" data-i18n-aria-label="quickSearchAria" aria-label="快速检索"><span data-i18n="quickSearchLabel">快速检索</span><button data-query="红楼梦" data-i18n="quickRedChamber">红楼梦</button><button data-query="数学" data-i18n="quickMath">数学</button><button data-query="电化学" data-i18n="quickElectrochemistry">电化学</button><button data-query="I24">I24</button><button data-query="O64">O64</button></div>
     <div id="bookList" class="book-list" aria-busy="true"></div>
-    <div class="pagination"><button id="previous" type="button">上一页</button><span id="pageNumber">第 1 页</span><button id="next" type="button">下一页</button></div>
+    <div class="pagination"><button id="previous" type="button" data-i18n="previousPage">上一页</button><span id="pageNumber">第 1 页</span><button id="next" type="button" data-i18n="nextPage">下一页</button></div>
   </section>
 </main>
 <footer class="statusbar">
-  <div class="stats"><span>在架图书 <strong id="indexed">—</strong></span><i></i><span>当前匹配 <strong id="total">—</strong></span><i></i><span>本页显示 <strong id="shown">—</strong></span></div>
+  <div class="stats"><span><span data-i18n="indexedLabel">在架图书</span> <strong id="indexed">—</strong></span><i></i><span><span data-i18n="matchedLabel">当前匹配</span> <strong id="total">—</strong></span><i></i><span><span data-i18n="shownLabel">本页显示</span> <strong id="shown">—</strong></span></div>
   <span id="indexTime" class="index-time">索引读取中</span>
-  <button id="changeLibrary" type="button" hidden>更换馆藏</button>
-  <button id="aboutApp" type="button">关于与许可</button>
-  <button id="exitApp" type="button" hidden>退出软件</button>
+  <button id="changeLibrary" type="button" data-i18n="changeLibrary" hidden>更换馆藏</button>
+  <button id="aboutApp" type="button" data-i18n="aboutLicense">关于与许可</button>
+  <button id="exitApp" type="button" data-i18n="exitApp" hidden>退出软件</button>
 </footer>
 <dialog id="aboutDialog" aria-labelledby="aboutTitle">
-  <div class="about-heading"><h2 id="aboutTitle">馆藏书架</h2><button id="closeAbout" type="button" aria-label="关闭">×</button></div>
+  <div class="about-heading"><h2 id="aboutTitle" data-i18n="appTitle">馆藏书架</h2><button id="closeAbout" type="button" data-i18n-aria-label="closeDialog" aria-label="关闭">×</button></div>
   <p>Copyright © 2026 Whale Library contributors</p>
-  <p>许可证：<strong>PerryLink GPLNC-1.0</strong>（<code>LicenseRef-PerryLink-GPLNC-1.0</code>，2026-12-21 修订版）。NC 表示 No Claude，不表示禁止商业使用。这是源码可用许可证，不是 OSI 或 FSF 认可的开源许可证。</p>
-  <p><strong>本软件按“原样”提供，在法律允许的范围内不提供任何担保。</strong>完整责任限制见许可证第 16、17 节。</p>
-  <p>分发修改版或二进制时须遵守源码提供、许可传递和 NOTICE 保留义务。对应源码包应与二进制包一并提供。</p>
-  <details><summary>阅读完整许可证与 NOTICE</summary><pre id="licenseText">正在读取…</pre></details>
+  <p data-i18n="licenseSummary">许可证：PerryLink GPLNC-1.0（LicenseRef-PerryLink-GPLNC-1.0，2026-12-21 修订版）。NC 表示 No Claude，不表示禁止商业使用。这是源码可用许可证，不是 OSI 或 FSF 认可的开源许可证。</p>
+  <p data-i18n="licenseWarranty">本软件按“原样”提供，在法律允许的范围内不提供任何担保。完整责任限制见许可证第 16、17 节。</p>
+  <p data-i18n="licenseDistribution">分发修改版或二进制时须遵守源码提供、许可传递和 NOTICE 保留义务。对应源码包应与二进制包一并提供。</p>
+  <details><summary data-i18n="legalSummary">阅读完整许可证与 NOTICE（官方英文）</summary><pre id="licenseText" dir="ltr" lang="en">正在读取…</pre></details>
 </dialog>
 <script src="/app.js"></script>
 </body>

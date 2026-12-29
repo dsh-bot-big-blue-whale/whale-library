@@ -26,8 +26,6 @@ import (
 	"whale/library/internal/catalog"
 )
 
-const version = "0.2.0"
-
 func listenLoopback(address string) (net.Listener, error) {
 	listener, err := net.Listen("tcp", address)
 	if err != nil {
@@ -54,7 +52,7 @@ func limitConcurrency(next http.Handler, maximum int) http.Handler {
 	})
 }
 
-func loadCatalogConfig(library, metadata, manifest, base, delta, index string) (catalog.Config, error) {
+func loadCatalogConfig(library, metadata, manifest, base, delta, taxonomy, index string) (catalog.Config, error) {
 	cfg, err := appconfig.Load()
 	if err != nil {
 		return catalog.Config{}, err
@@ -73,6 +71,9 @@ func loadCatalogConfig(library, metadata, manifest, base, delta, index string) (
 	}
 	if delta != "" {
 		cfg.DeltaTSV = delta
+	}
+	if taxonomy != "" {
+		cfg.TaxonomyPath = taxonomy
 	}
 	resolved, err := cfg.CatalogConfig()
 	if err != nil {
@@ -95,6 +96,7 @@ func run(args []string) error {
 	manifest := flags.String("manifest", "", "馆藏清单路径")
 	base := flags.String("base", "", "基础编目 TSV 文件名")
 	delta := flags.String("delta", "", "增量编目 TSV 文件名")
+	taxonomy := flags.String("taxonomy", "", "多语言分类 JSON 路径（默认读取用户配置）")
 	index := flags.String("index", "", "覆盖索引缓存路径（通常无需设置）")
 	showVersion := flags.Bool("version", false, "显示版本")
 	if err := flags.Parse(args); err != nil {
@@ -104,7 +106,7 @@ func run(args []string) error {
 		fmt.Printf("whale-library-web %s (%s)\n", version, runtime.Version())
 		return nil
 	}
-	cfg, err := loadCatalogConfig(invocationPath(*library), invocationPath(*metadata), invocationPath(*manifest), invocationPath(*base), invocationPath(*delta), invocationPath(*index))
+	cfg, err := loadCatalogConfig(invocationPath(*library), invocationPath(*metadata), invocationPath(*manifest), invocationPath(*base), invocationPath(*delta), invocationPath(*taxonomy), invocationPath(*index))
 	if err != nil {
 		return err
 	}

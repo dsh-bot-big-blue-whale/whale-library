@@ -28,11 +28,12 @@ func TestUserConfigRoundTripAndPerLibraryCache(t *testing.T) {
 		t.Fatal(err)
 	}
 	cfg.LibraryDir = library
+	cfg.TaxonomyPath = "管理/taxonomy.json"
 	if err := Save(cfg); err != nil {
 		t.Fatal(err)
 	}
 	loaded, err := Load()
-	if err != nil || loaded.LibraryDir != library {
+	if err != nil || loaded.LibraryDir != library || loaded.TaxonomyPath != "管理/taxonomy.json" {
 		t.Fatalf("round trip: %+v, %v", loaded, err)
 	}
 	first, err := loaded.CatalogConfig()
@@ -45,6 +46,18 @@ func TestUserConfigRoundTripAndPerLibraryCache(t *testing.T) {
 	if !strings.HasPrefix(first.IndexPath, cacheHome+string(os.PathSeparator)) {
 		t.Fatalf("index outside user cache: %s", first.IndexPath)
 	}
+	if first.TaxonomyPath != filepath.Join(library, "管理", "taxonomy.json") {
+		t.Fatalf("taxonomy path = %s", first.TaxonomyPath)
+	}
+	loaded.TaxonomyPath = "管理/other-taxonomy.json"
+	changedTaxonomy, err := loaded.CatalogConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.IndexPath == changedTaxonomy.IndexPath {
+		t.Fatal("different taxonomy paths share one index")
+	}
+	loaded.TaxonomyPath = "管理/taxonomy.json"
 	other := filepath.Join(home, "另一书库")
 	if err := os.Mkdir(other, 0o755); err != nil {
 		t.Fatal(err)
@@ -85,5 +98,23 @@ func TestMalformedConfigFailsClearly(t *testing.T) {
 func TestLibraryRequired(t *testing.T) {
 	if err := (Config{}).Validate(); err != ErrLibraryRequired {
 		t.Fatalf("error = %v", err)
+	}
+}
+
+func TestEmptyTaxonomyPathStaysDisabled(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", filepath.Join(home, "cache"))
+	library := filepath.Join(home, "书库")
+	if err := os.Mkdir(library, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	cfg := Defaults()
+	cfg.LibraryDir = library
+	catalogCfg, err := cfg.CatalogConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if catalogCfg.TaxonomyPath != "" {
+		t.Fatalf("empty taxonomy path became %q", catalogCfg.TaxonomyPath)
 	}
 }

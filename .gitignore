@@ -1,0 +1,10 @@
+bin/
+packaging/work/
+packaging/dist/
+node_modules/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.sqlite
+*.sqlite-*
+.DS_Store
