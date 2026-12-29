@@ -1,0 +1,29 @@
+Corresponding source
+====================
+
+The corresponding source for these binaries is distributed in the accompanying
+whale-library-0.2.0-source.tar.xz archive. It contains the Go module, embedded
+frontend, tests, packaging scripts, GPLNC-1.0 LICENSE and NOTICE, and dependency
+notice collection scripts. No personal library catalog, ebook, index, user
+configuration, screenshot, build-host path, credential, or network secret is
+part of the source release.
+
+Application license: LicenseRef-PerryLink-GPLNC-1.0 (PerryLink edition,
+revised 2026-12-21). NC means No Claude, not NonCommercial. This is a
+source-available license, not an OSI- or FSF-approved open-source license.
+Canonical license source: https://github.com/PerryLink/gplnc
+
+Build with Go 1.26.12 on Linux amd64. Native packaging additionally requires
+GTK3 and WebKitGTK 4.1 development files. See README.md and
+packaging/README.md in the source archive for exact commands and runtime
+requirements. Third-party components retain their own licenses and notices.
+
+The offline AppImage also bundles Ubuntu 24.04 GTK/WebKit and related runtime
+libraries, WebKit helper processes, bubblewrap, xdg-dbus-proxy, and Noto CJK
+fonts. Their exact corresponding Ubuntu source packages are distributed in
+whale-library-0.2.0-system-third-party.tar.xz. The archive includes each .dsc
+descriptor, original/upstream and Debian packaging tarballs, a MANIFEST.json
+with binary/source package versions and SHA-256 checksums, and build-input
+instructions. These are source files themselves, not merely instructions to
+download them later. Each component retains its original license; see the
+corresponding usr/share/doc/<package>/copyright files inside the AppImage.

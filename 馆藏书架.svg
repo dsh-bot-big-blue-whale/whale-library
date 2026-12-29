@@ -1,0 +1,12 @@
+<!--
+Whale Library - local ebook catalog and document exporter
+Copyright (C) 2026 Whale Library contributors
+SPDX-License-Identifier: LicenseRef-PerryLink-GPLNC-1.0
+See LICENSE and NOTICE for full terms.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="26" fill="#173f35"/>
+  <path d="M29 29h34c8 0 13 5 13 13v60c0-10-6-15-15-15H29z" fill="#eef6ef"/>
+  <path d="M99 29H76v73c0-10 6-15 15-15h8z" fill="#9fd3c1"/>
+  <path d="M39 43h25M39 56h25M39 69h18" stroke="#278269" stroke-width="5" stroke-linecap="round"/>
+</svg>

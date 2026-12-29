@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=馆藏书架
+GenericName=本地图书馆
+Comment=检索馆藏并导出所选文件
+Exec=whale-library
+Icon=whale-library
+Terminal=false
+StartupNotify=true
+Categories=Office;
+Keywords=电子书;馆藏;图书馆;

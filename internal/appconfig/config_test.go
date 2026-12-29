@@ -1,0 +1,89 @@
+// Whale Library - local ebook catalog and document exporter
+// Copyright (C) 2026 Whale Library contributors
+// SPDX-License-Identifier: LicenseRef-PerryLink-GPLNC-1.0
+// See LICENSE and NOTICE for full terms.
+
+package appconfig
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestUserConfigRoundTripAndPerLibraryCache(t *testing.T) {
+	home := t.TempDir()
+	configHome := filepath.Join(home, "config")
+	cacheHome := filepath.Join(home, "cache")
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_CONFIG_HOME", configHome)
+	t.Setenv("XDG_CACHE_HOME", cacheHome)
+	cfg, err := Load()
+	if err != nil || cfg.LibraryDir != "" {
+		t.Fatalf("first run: %+v, %v", cfg, err)
+	}
+	library := filepath.Join(home, "书库")
+	if err := os.Mkdir(library, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	cfg.LibraryDir = library
+	if err := Save(cfg); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := Load()
+	if err != nil || loaded.LibraryDir != library {
+		t.Fatalf("round trip: %+v, %v", loaded, err)
+	}
+	first, err := loaded.CatalogConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.LibraryDir != filepath.Join(library, "藏书") {
+		t.Fatalf("book directory = %s", first.LibraryDir)
+	}
+	if !strings.HasPrefix(first.IndexPath, cacheHome+string(os.PathSeparator)) {
+		t.Fatalf("index outside user cache: %s", first.IndexPath)
+	}
+	other := filepath.Join(home, "另一书库")
+	if err := os.Mkdir(other, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	loaded.LibraryDir = other
+	second, err := loaded.CatalogConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.IndexPath == second.IndexPath {
+		t.Fatal("different libraries share one index")
+	}
+	info, err := os.Stat(filepath.Join(configHome, "whale-library", "settings.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Mode().Perm() != 0o600 {
+		t.Fatalf("settings mode = %o", info.Mode().Perm())
+	}
+}
+
+func TestMalformedConfigFailsClearly(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, "config"))
+	path := filepath.Join(os.Getenv("XDG_CONFIG_HOME"), "whale-library", "settings.json")
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte("{broken"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(); err == nil {
+		t.Fatal("malformed settings silently ignored")
+	}
+}
+
+func TestLibraryRequired(t *testing.T) {
+	if err := (Config{}).Validate(); err != ErrLibraryRequired {
+		t.Fatalf("error = %v", err)
+	}
+}

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Whale Library - local ebook catalog and document exporter
+Copyright (C) 2026 Whale Library contributors
+SPDX-License-Identifier: LicenseRef-PerryLink-GPLNC-1.0
+See LICENSE and NOTICE for full terms.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title description">
+  <title id="title">馆藏书架</title>
+  <description id="description">原创图标：蓝色圆形背景上的鲸鱼与打开的书</description>
+  <defs>
+    <linearGradient id="background" x1="32" y1="24" x2="224" y2="232" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#173c68"/>
+      <stop offset="1" stop-color="#087e8b"/>
+    </linearGradient>
+    <linearGradient id="page" x1="128" y1="140" x2="128" y2="218" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d9f2f2"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#background)"/>
+  <circle cx="202" cy="54" r="8" fill="#a9e6e8" opacity="0.7"/>
+  <circle cx="181" cy="35" r="4" fill="#d9f8f6" opacity="0.8"/>
+  <path d="M54 103c0-31 27-53 65-53 34 0 60 17 69 43 11-8 22-10 33-7-2 14-11 25-25 30-8 29-39 46-79 43-43-3-63-24-63-56z" fill="#8ed8df"/>
+  <path d="M188 93c11-8 22-10 33-7-2 14-11 25-25 30l-14-4c7-5 9-12 6-19z" fill="#72c6d2"/>
+  <path d="M91 76c-12-12-26-15-39-9 4 15 15 24 30 26" fill="none" stroke="#8ed8df" stroke-width="13" stroke-linecap="round"/>
+  <path d="M106 112c15 8 33 9 49 3" fill="none" stroke="#387e9b" stroke-width="5" stroke-linecap="round" opacity="0.65"/>
+  <circle cx="94" cy="82" r="5" fill="#153a58"/>
+  <circle cx="95.5" cy="80.5" r="1.5" fill="#ffffff"/>
+  <path d="M42 148c30-9 59-3 86 16 27-19 56-25 86-16v60c-30-8-59-2-86 16-27-18-56-24-86-16z" fill="url(#page)"/>
+  <path d="M128 164v60M54 164c23-4 44 2 62 14M54 179c23-4 44 2 62 14M202 164c-23-4-44 2-62 14M202 179c-23-4-44 2-62 14" fill="none" stroke="#65a9b3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42 148c30-9 59-3 86 16 27-19 56-25 86-16" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+</svg>

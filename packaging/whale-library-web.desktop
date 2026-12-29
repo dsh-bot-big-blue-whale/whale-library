@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=馆藏书架（网页入口）
+GenericName=本地图书馆网页服务
+Comment=启动仅监听回环地址的网页服务，终端会显示访问地址
+Exec=whale-library-web
+Icon=whale-library
+Terminal=true
+StartupNotify=false
+Categories=Office;
+Keywords=电子书;馆藏;图书馆;
