@@ -16,7 +16,7 @@ APP_DIR="$WORK_DIR/AppDir"
 DEB_DIR="$WORK_DIR/deb"
 NOTICE_DIR="$WORK_DIR/third-party"
 SYSTEM_SOURCE_CACHE=${SYSTEM_SOURCE_CACHE:-"$WORK_DIR/system-source-cache"}
-VERSION=${VERSION:-0.3.0}
+VERSION=${VERSION:-0.3.1}
 DEBIAN_REVISION=${DEBIAN_REVISION:-1}
 MAINTAINER=${MAINTAINER:-Whale Library Contributors}
 SKIP_BUILD=${SKIP_BUILD:-0}
@@ -32,10 +32,6 @@ if [[ "$SKIP_BUILD" != 0 && "$SKIP_BUILD" != 1 ]]; then
     echo "error: SKIP_BUILD must be 0 or 1" >&2
     exit 2
 fi
-if [[ ! "$VERSION" =~ ^[0-9A-Za-z][0-9A-Za-z.+~-]*$ ]]; then
-    echo "error: VERSION contains unsupported characters: $VERSION" >&2
-    exit 2
-fi
 if [[ ! "$DEBIAN_REVISION" =~ ^[0-9A-Za-z][0-9A-Za-z.+~-]*$ ]]; then
     echo "error: DEBIAN_REVISION contains unsupported characters: $DEBIAN_REVISION" >&2
     exit 2
@@ -46,6 +42,10 @@ if [[ "$MAINTAINER" == *$'\n'* || "$MAINTAINER" == *$'\r'* ]]; then
 fi
 if [[ $(uname -s) != Linux || $(uname -m) != x86_64 ]]; then
     echo "error: packaging must run on Linux amd64" >&2
+    exit 2
+fi
+if [[ -n "${APPIMAGETOOL:-}" && "$EUID" -ne 0 ]]; then
+    echo "error: full AppImage packaging must run in the documented root Ubuntu 24.04 build container (APT source indexes are required)" >&2
     exit 2
 fi
 if [[ ! -f "$PROJECT_ROOT/go.mod" || ! -f "$PROJECT_ROOT/cmd/library/main.go" ]]; then
@@ -78,7 +78,7 @@ fi
 mkdir -p -- "$DIST_DIR" "$WORK_DIR"
 rm -rf -- "$APP_DIR" "$DEB_DIR" "$NOTICE_DIR"
 rm -f -- "$WORK_DIR/modules.json" "$WORK_DIR/buildinfo-whale-library.txt" \
-    "$WORK_DIR/buildinfo-whale-library-web.txt"
+    "$WORK_DIR/buildinfo-whale-library-web.txt" "$WORK_DIR/buildinfo-whale-library-update.txt"
 
 GO_ENV=(env -u LD_LIBRARY_PATH GOENV=off GOTOOLCHAIN=local GOOS=linux GOARCH=amd64 CGO_ENABLED=1 GOWORK=off GOFLAGS=)
 
@@ -96,7 +96,7 @@ install -Dm644 "$PACKAGING_DIR/whale-library.svg" "$DEB_DIR/usr/share/icons/hico
 
 cd "$PROJECT_ROOT"
 if [[ "$SKIP_BUILD" == 1 ]]; then
-    for name in whale-library whale-library-web; do
+    for name in whale-library whale-library-web whale-library-update; do
         if [[ ! -f "$PROJECT_ROOT/bin/$name" || ! -x "$PROJECT_ROOT/bin/$name" ]]; then
             echo "error: prebuilt executable is missing: bin/$name" >&2
             exit 2
@@ -108,10 +108,18 @@ else
         -ldflags='-s -w' -o "$APP_DIR/usr/bin/whale-library-web" ./cmd/library
     "${GO_ENV[@]}" "$GO" build -mod=readonly -buildvcs=false -trimpath -tags "$DESKTOP_TAGS" \
         -ldflags='-s -w' -o "$APP_DIR/usr/bin/whale-library" ./cmd/library
+    "${GO_ENV[@]}" CGO_ENABLED=0 "$GO" build -mod=readonly -buildvcs=false -trimpath \
+        -ldflags='-s -w' -o "$APP_DIR/usr/bin/whale-library-update" ./cmd/updater
 fi
-chmod 0755 "$APP_DIR/usr/bin/whale-library" "$APP_DIR/usr/bin/whale-library-web"
+ACTUAL_VERSION=$("$APP_DIR/usr/bin/whale-library-update" --check-version)
+if [[ "$ACTUAL_VERSION" != "$VERSION" ]]; then
+    echo "error: updater version $ACTUAL_VERSION does not match release $VERSION" >&2
+    exit 1
+fi
+chmod 0755 "$APP_DIR/usr/bin/whale-library" "$APP_DIR/usr/bin/whale-library-web" "$APP_DIR/usr/bin/whale-library-update"
 install -Dm755 "$APP_DIR/usr/bin/whale-library" "$DEB_DIR/usr/bin/whale-library"
 install -Dm755 "$APP_DIR/usr/bin/whale-library-web" "$DEB_DIR/usr/bin/whale-library-web"
+install -Dm755 "$APP_DIR/usr/bin/whale-library-update" "$DEB_DIR/usr/bin/whale-library-update"
 
 if [[ -n "${APPIMAGETOOL:-}" ]]; then
     if [[ -z "$LINUXDEPLOY" || ! -x "$LINUXDEPLOY" || -z "$LINUXDEPLOY_GTK_PLUGIN" || ! -f "$LINUXDEPLOY_GTK_PLUGIN" ]]; then
@@ -196,7 +204,7 @@ validate_binary() {
     local name=$1
     local flavor=$2
     local binary="$APP_DIR/usr/bin/$name"
-    local metadata first_line file_info needed
+    local metadata first_line file_info needed expected_cgo=1
     file_info=$(file -b "$binary")
     if [[ "$file_info" != *"ELF 64-bit LSB"* || "$file_info" != *"x86-64"* ]]; then
         echo "error: $name is not a Linux amd64 ELF: $file_info" >&2
@@ -212,7 +220,10 @@ validate_binary() {
         echo "error: $name was not built by Go 1.26.12: $first_line" >&2
         exit 1
     fi
-    for setting in '-trimpath=true' 'CGO_ENABLED=1' 'GOARCH=amd64' 'GOOS=linux'; do
+    if [[ "$flavor" == updater ]]; then
+        expected_cgo=0
+    fi
+    for setting in '-trimpath=true' "CGO_ENABLED=$expected_cgo" 'GOARCH=amd64' 'GOOS=linux'; do
         if [[ "$metadata" != *"$setting"* ]]; then
             echo "error: $name build info lacks $setting" >&2
             exit 1
@@ -233,6 +244,7 @@ validate_binary() {
 }
 validate_binary whale-library desktop
 validate_binary whale-library-web web
+validate_binary whale-library-update updater
 
 "${GO_ENV[@]}" "$GO" list -mod=readonly -m -json all > "$WORK_DIR/modules.json"
 python3 "$PACKAGING_DIR/collect-notices.py" \
@@ -267,7 +279,8 @@ Description: Local ebook library browser
 EOF_SCAN_CONTROL
 SHLIBS_OUTPUT=$(cd "$WORK_DIR" && env -u LD_LIBRARY_PATH dpkg-shlibdeps -O \
     -e"$DEB_DIR/usr/bin/whale-library" \
-    -e"$DEB_DIR/usr/bin/whale-library-web")
+    -e"$DEB_DIR/usr/bin/whale-library-web" \
+    -e"$DEB_DIR/usr/bin/whale-library-update")
 DEPENDS=${SHLIBS_OUTPUT#shlibs:Depends=}
 if [[ -z "$DEPENDS" || "$DEPENDS" == "$SHLIBS_OUTPUT" ]]; then
     echo "error: dpkg-shlibdeps did not return shlibs:Depends" >&2
@@ -329,19 +342,27 @@ if [[ -f "$RELEASE_TEMP/app.AppImage" ]]; then
     apt-get update
     python3 "$PACKAGING_DIR/collect-system-sources.py" --appdir "$APP_DIR" --cache "$SYSTEM_SOURCE_CACHE" --output "$RELEASE_TEMP/system-third-party.tar.xz" --version "$VERSION"
 fi
-mv -f -- "$RELEASE_TEMP/package.deb" "$DEB_PATH"
+built_appimage=false
+built_system_source=false
 if [[ -f "$RELEASE_TEMP/app.AppImage" ]]; then
+    built_appimage=true
+fi
+if [[ -f "$RELEASE_TEMP/system-third-party.tar.xz" ]]; then
+    built_system_source=true
+fi
+mv -f -- "$RELEASE_TEMP/package.deb" "$DEB_PATH"
+if [[ "$built_appimage" == true ]]; then
     mv -f -- "$RELEASE_TEMP/app.AppImage" "$APPIMAGE_PATH"
 fi
 mv -f -- "$RELEASE_TEMP/source.tar.xz" "$SOURCE_PATH"
-if [[ -f "$RELEASE_TEMP/system-third-party.tar.xz" ]]; then
+if [[ "$built_system_source" == true ]]; then
     mv -f -- "$RELEASE_TEMP/system-third-party.tar.xz" "$SYSTEM_SOURCE_PATH"
 fi
 checksum_files=("$DEB_PATH" "$SOURCE_PATH")
-if [[ -f "$APPIMAGE_PATH" ]]; then
+if [[ "$built_appimage" == true ]]; then
     checksum_files+=("$APPIMAGE_PATH")
 fi
-if [[ -f "$SYSTEM_SOURCE_PATH" ]]; then
+if [[ "$built_system_source" == true ]]; then
     checksum_files+=("$SYSTEM_SOURCE_PATH")
 fi
 (
@@ -353,12 +374,12 @@ cleanup_release_temp
 trap - EXIT
 
 printf '\nBuilt:\n  %s\n' "$DEB_PATH"
-if [[ -f "$APPIMAGE_PATH" ]]; then
+if [[ "$built_appimage" == true ]]; then
     printf '  %s\n' "$APPIMAGE_PATH"
 fi
 printf 'Staging:\n  %s\n  %s\n' "$APP_DIR" "$DEB_DIR"
 printf '  %s\n' "$SOURCE_PATH"
-if [[ -f "$SYSTEM_SOURCE_PATH" ]]; then
+if [[ "$built_system_source" == true ]]; then
     printf '  %s\n' "$SYSTEM_SOURCE_PATH"
 fi
 printf '  %s\n' "$CHECKSUMS_PATH"

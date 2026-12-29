@@ -36,6 +36,11 @@ class SourceInventoryTests(unittest.TestCase):
             "dsh-plugin/NOTICE",
             "packaging/AppRun",
             "packaging/copyright",
+            "packaging/fonts.conf",
+            "packaging/whale-library.desktop",
+            "packaging/whale-library-web.desktop",
+            "packaging/whale-library.png",
+            "packaging/whale-library.svg",
             "更新馆藏书架.desktop.in",
             "taxonomy.example.json",
         }

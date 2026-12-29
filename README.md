@@ -50,13 +50,15 @@
 `packaging/build-release.sh` 生成 Linux amd64 AppImage 和 `.deb`：
 
 - AppImage 默认启动原生窗口，`--web` 显式启动网页入口；GTK3、WebKitGTK 4.1、WebKit 子进程、沙箱辅助程序和 Noto CJK 中文字体均包含在包内，不需要另外安装这些运行库。
-- `.deb` 安装 `whale-library`、`whale-library-web` 和桌面入口，不安装后台服务。
+- `.deb` 安装 `whale-library`、`whale-library-web`、`whale-library-update` 和桌面入口，不安装后台服务。
 - `.deb` 的原生窗口依赖系统 GTK3、WebKitGTK 4.1、JavaScriptCoreGTK 4.1 和 libsoup 3；离线运行请使用 AppImage。
 - 在 Ubuntu 24.04 上可安装 `libgtk-3-0t64 libwebkit2gtk-4.1-0 libjavascriptcoregtk-4.1-0 libsoup-3.0-0 fonts-noto-cjk`；其他 Debian/Ubuntu 版本的包名可能不同。系统需要有中文字体，deb 将 `fonts-noto-cjk` 列为推荐依赖。
 
 ## 一键更新
 
-在文件管理器运行 `更新馆藏书架.sh`。需要桌面图标时，先运行一次 `安装更新入口.sh`，它会把 `更新馆藏书架.desktop` 生成到当前用户的桌面；源码中的 `.desktop.in` 模板不包含构建机路径。更新脚本会从固定 GitHub 发布页下载最新 AppImage 和 SHA-256 清单，校验通过后写入 `packaging/dist/`。它只在你明确运行时更新，不注册定时任务，不删除旧版本，不修改馆藏、分类文件或个人设置。
+在文件管理器运行 `更新馆藏书架.sh`。需要桌面图标时，先运行一次 `安装更新入口.sh`，它会把 `更新馆藏书架.desktop` 生成到当前用户的桌面；源码中的 `.desktop.in` 模板不包含构建机路径。更新脚本调用随软件构建的 Go 更新器，从固定 GitHub 发布页下载最新 AppImage 和 SHA-256 清单，校验通过后写入 `packaging/dist/`。它遵循系统 `HTTPS_PROXY` / `NO_PROXY` 设置，不依赖 GitHub CLI 或 Python 网络库。它只在你明确运行时更新，不注册定时任务，不删除旧版本，不修改馆藏、分类文件或个人设置。
+
+源码构建更新器：`go build -o bin/whale-library-update ./cmd/updater`。也可以直接运行 `bin/whale-library-update --dist-dir packaging/dist`；AppImage 使用 `--update --dist-dir /目标目录` 调用同一更新器。
 
 `启动馆藏书架.sh` 自动选择已下载的最高版本，没有 AppImage 时才回退到本地构建的 `bin/whale-library`。下载失败或哈希不一致不会替换现有程序。
 
@@ -109,6 +111,6 @@ go build -buildvcs=false -trimpath \
 
 本项目采用 PerryLink **GPLNC-1.0**（`LicenseRef-PerryLink-GPLNC-1.0`，2026-12-21 修订版）。NC 表示 **No Claude**，不是 NonCommercial；非排除方可以商业使用。它是源码可用许可证，不是 OSI/FSF 认可的开源许可证，也不是 GNU GPLv3。
 
-完整条款见 `LICENSE` 和 `NOTICE`，应用内的「关于与许可」对话框也提供全文。分发二进制时必须同时提供对应源码。发布目录中的 `whale-library-0.3.0-source.tar.xz` 包含 Go 源码、前端、测试、构建与打包脚本、许可证和第三方 NOTICE 收集脚本，不包含私人馆藏、索引、配置、截图或构建机路径。`whale-library-0.3.0-system-third-party.tar.xz` 另含离线 AppImage 所用 Ubuntu 24.04 系统库、辅助程序与字体的精确版本对应源码包、`.dsc`、上游/Debian 打包文件及 SHA-256 清单。
+完整条款见 `LICENSE` 和 `NOTICE`，应用内的「关于与许可」对话框也提供全文。分发二进制时必须同时提供对应源码。发布目录中的 `whale-library-0.3.1-source.tar.xz` 包含 Go 源码、前端、测试、构建与打包脚本、许可证和第三方 NOTICE 收集脚本，不包含私人馆藏、索引、配置、截图或构建机路径。`whale-library-0.3.1-system-third-party.tar.xz` 另含离线 AppImage 所用 Ubuntu 24.04 系统库、辅助程序与字体的精确版本对应源码包、`.dsc`、上游/Debian 打包文件及 SHA-256 清单。
 
-源码包可用 `python3 packaging/build-source.py --source-root . --output /path/to/whale-library-0.3.0-source.tar.xz --version 0.3.0` 单独重建。第三方依赖仍使用各自许可证，其 NOTICE 位于二进制包的 `usr/share/doc/whale-library/third-party/`。
+源码包可用 `python3 packaging/build-source.py --source-root . --output /path/to/whale-library-0.3.1-source.tar.xz --version 0.3.1` 单独重建。第三方依赖仍使用各自许可证，其 NOTICE 位于二进制包的 `usr/share/doc/whale-library/third-party/`。

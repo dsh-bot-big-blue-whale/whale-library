@@ -65,7 +65,7 @@ GO=go1.26.12 SKIP_BUILD=1 ./packaging/build-release.sh
 
 ## AppImage 生成
 
-脚本不下载 appimagetool。从 [AppImage 官方发布页](https://github.com/AppImage/appimagetool/releases)准备 Linux x86_64 工具后：
+脚本不下载 appimagetool。完整 AppImage 与系统对应源码的构建必须在文档所述的 **root Ubuntu 24.04 构建容器**中执行，因为脚本需要刷新容器的 APT `deb-src` 索引；普通用户本机执行会在编译前明确退出，不会尝试修改宿主 APT 状态。从 [AppImage 官方发布页](https://github.com/AppImage/appimagetool/releases)准备 Linux x86_64 工具后，在容器内执行：
 
 ```bash
 GO=go1.26.12 \
@@ -76,7 +76,7 @@ GO=go1.26.12 \
   ./packaging/build-release.sh
 ```
 
-容器预编译模式可组合：
+同一 root Ubuntu 24.04 容器内的预编译模式可组合：
 
 ```bash
 GO=go1.26.12 SKIP_BUILD=1 \
@@ -103,7 +103,7 @@ AppImage runtime 从 [type2-runtime 官方发布页](https://github.com/AppImage
 
 构建宿主需要安装 GTK3/WebKitGTK 开发包、`fonts-noto-cjk`、`bubblewrap` 和 `xdg-dbus-proxy`。最终 AppImage 内含这些运行库、`WebKitWebProcess`、`WebKitNetworkProcess`、`WebKitGPUProcess`、injected bundle、沙箱辅助程序和 Noto CJK 字体；目标机器不需要安装它们。不要声称可运行于任意 Linux 发行版：glibc、显示服务、驱动、用户命名空间与 AppArmor 仍由系统提供。
 
-`collect-system-sources.py` 根据 AppDir 中每个系统包的版权文件，下载并验证精确版本的 Ubuntu 源包，生成 `whale-library-0.3.0-system-third-party.tar.xz`。缓存位于 `SYSTEM_SOURCE_CACHE`（默认 `packaging/work/system-source-cache`），相同源码不重复下载。Ubuntu 构建环境需启用 `deb-src`；包内同时提供 Go 模块 NOTICE、系统包版权、应用对应源码和系统对应源码。
+`collect-system-sources.py` 根据 AppDir 中每个系统包的版权文件，下载并验证精确版本的 Ubuntu 源包，生成 `whale-library-0.3.1-system-third-party.tar.xz`。缓存位于 `SYSTEM_SOURCE_CACHE`（默认 `packaging/work/system-source-cache`），相同源码不重复下载。Ubuntu 构建环境需启用 `deb-src`；包内同时提供 Go 模块 NOTICE、系统包版权、应用对应源码和系统对应源码。
 
 deb 不捆绑这些系统库。Ubuntu 26.04 的 deb 原生依赖为：
 
@@ -120,14 +120,14 @@ sudo apt install libgtk-3-0t64 libwebkit2gtk-4.1-0
 AppImage 默认启动原生窗口：
 
 ```bash
-./packaging/dist/whale-library-0.3.0-x86_64.AppImage
+./packaging/dist/whale-library-0.3.1-x86_64.AppImage
 ```
 
 显式启动网页入口，并指定自己的馆藏根目录：
 
 ```bash
 LIBRARY_DIR=/path/to/your/library
-./packaging/dist/whale-library-0.3.0-x86_64.AppImage --web \
+./packaging/dist/whale-library-0.3.1-x86_64.AppImage --web \
   --listen 127.0.0.1:16882 --library "$LIBRARY_DIR"
 ```
 
@@ -136,7 +136,17 @@ deb 安装后：
 ```bash
 whale-library --library "$LIBRARY_DIR"
 whale-library-web --listen 127.0.0.1:16882 --library "$LIBRARY_DIR"
+whale-library-update --dist-dir /path/to/updates
 ```
+
+AppImage 也内置同一 Go 更新器，必须显式给出安装目录：
+
+```bash
+./packaging/dist/whale-library-0.3.1-x86_64.AppImage --update \
+  --dist-dir /path/to/updates
+```
+
+更新器遵循标准 `HTTPS_PROXY` / `NO_PROXY` 环境，只从项目 GitHub Release 下载，核验长度和 SHA-256 后原子发布，不覆盖或删除既有版本。
 
 馆藏根目录由用户在运行时提供，默认读取其中的 `藏书/`、`管理/藏书文件清单.list`、`管理/中图三级.tsv` 和 `管理/中图三级增量.tsv`。原生窗口也可通过目录选择框配置。网页程序只打印访问地址，不自动打开浏览器；网页桌面入口因此使用 `Terminal=true`，默认监听随机回环端口，访问地址显示在终端里。Ctrl+C 或 SIGTERM 会关闭服务，不留下 daemon。
 
@@ -145,22 +155,22 @@ whale-library-web --listen 127.0.0.1:16882 --library "$LIBRARY_DIR"
 输出文件名默认为：
 
 ```text
-packaging/dist/whale-library_0.3.0-1_amd64.deb
-packaging/dist/whale-library-0.3.0-x86_64.AppImage
-packaging/dist/whale-library-0.3.0-source.tar.xz
-packaging/dist/whale-library-0.3.0-system-third-party.tar.xz
+packaging/dist/whale-library_0.3.1-1_amd64.deb
+packaging/dist/whale-library-0.3.1-x86_64.AppImage
+packaging/dist/whale-library-0.3.1-source.tar.xz
+packaging/dist/whale-library-0.3.1-system-third-party.tar.xz
 ```
 
 安装 deb 时让 apt 解析 `dpkg-shlibdeps` 生成的实际依赖：
 
 ```bash
-sudo apt install ./packaging/dist/whale-library_0.3.0-1_amd64.deb
+sudo apt install ./packaging/dist/whale-library_0.3.1-1_amd64.deb
 ```
 
 版本与公开维护者可覆盖：
 
 ```bash
-GO=go1.26.12 VERSION=0.3.0 DEBIAN_REVISION=1 \
+GO=go1.26.12 VERSION=0.3.1 DEBIAN_REVISION=1 \
   MAINTAINER='Public Name <public@example.org>' \
   DIST_DIR=/path/to/output ./packaging/build-release.sh
 ```

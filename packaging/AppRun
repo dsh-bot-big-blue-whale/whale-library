@@ -41,6 +41,10 @@ done
 for bundle in "$usr"/lib/webkit*gtk-*/injected-bundle/*.so; do
     if [ -e "$bundle" ]; then export WEBKIT_INJECTED_BUNDLE_PATH="${bundle%/*}/"; break; fi
 done
+if [ "${1:-}" = "--update" ]; then
+    shift
+    exec "$usr/bin/whale-library-update" "$@"
+fi
 if [ "${1:-}" = "--web" ]; then
     shift
     exec "$usr/bin/whale-library-web" "$@"

@@ -7,25 +7,8 @@
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 APPIMAGE=
-if [ -f "$ROOT/packaging/update-local.py" ] && command -v python3 >/dev/null 2>&1; then
-    APPIMAGE=$(python3 - "$ROOT/packaging" <<'PY'
-import importlib.util
-from pathlib import Path
-import sys
-
-sys.dont_write_bytecode = True
-packaging = Path(sys.argv[1])
-spec = importlib.util.spec_from_file_location("whale_library_update", packaging / "update-local.py")
-if spec is None or spec.loader is None:
-    raise RuntimeError("cannot load update-local.py")
-module = importlib.util.module_from_spec(spec)
-sys.modules[spec.name] = module
-spec.loader.exec_module(module)
-installed = module.installed_appimages(packaging / "dist")
-if installed:
-    print(max(installed, key=lambda item: (module.version_key(item[0]), item[1].name))[1])
-PY
-)
+if [ -x "$ROOT/bin/whale-library-update" ]; then
+    APPIMAGE=$("$ROOT/bin/whale-library-update" --newest-installed "$ROOT/packaging/dist")
 fi
 
 if [ -n "$APPIMAGE" ]; then

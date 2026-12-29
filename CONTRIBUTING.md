@@ -31,7 +31,7 @@ go vet ./...
 go vet -tags 'desktop webkit2_41' ./...
 node --test cmd/library/web/check-i18n.cjs
 node --test dsh-plugin/lib/*.test.mjs
-python3 packaging/test_update_local.py
+python3 packaging/test_launchers.py
 python3 packaging/test_build_source.py
 sh -n 启动馆藏书架.sh 更新馆藏书架.sh 安装更新入口.sh
 ```

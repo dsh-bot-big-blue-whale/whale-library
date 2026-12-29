@@ -15,7 +15,7 @@ import tarfile
 
 
 EXCLUDED_PARTS = {".git", "__pycache__", "bin", "dist", "work"}
-SOURCE_SUFFIXES = {".go", ".js", ".mjs", ".cjs", ".css", ".html", ".txt", ".md", ".json", ".mod", ".sum", ".py", ".sh", ".svg", ".desktop", ".in", ".yml", ".yaml"}
+SOURCE_SUFFIXES = {".go", ".js", ".mjs", ".cjs", ".css", ".html", ".txt", ".md", ".json", ".mod", ".sum", ".py", ".sh", ".svg", ".desktop", ".in", ".yml", ".yaml", ".conf"}
 EXACT_FILES = {"LICENSE", "NOTICE", "go.mod", "go.sum", "README.md", ".gitignore", "packaging/AppRun", "packaging/copyright"}
 
 

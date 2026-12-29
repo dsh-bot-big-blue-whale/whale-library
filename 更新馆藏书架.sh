@@ -6,7 +6,12 @@
 
 set -u
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-python3 "$ROOT/packaging/update-local.py" --dist-dir "$ROOT/packaging/dist" "$@"
+UPDATER="$ROOT/bin/whale-library-update"
+if [ ! -x "$UPDATER" ]; then
+    printf '%s\n' '错误：缺少 bin/whale-library-update；请先运行 go build -o bin/whale-library-update ./cmd/updater。' >&2
+    exit 1
+fi
+"$UPDATER" --dist-dir "$ROOT/packaging/dist" "$@"
 STATUS=$?
 
 # A double-clicked desktop terminal would otherwise close before the result can be read.
